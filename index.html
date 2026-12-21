@@ -1070,7 +1070,7 @@ footer .advertise strong{color:var(--gold2)}
 (function(){
   var items=[
     '24K GOLD <b>AED 439.25</b> / g','22K GOLD <b>AED 406.75</b> / g','SILVER 999 <b>AED 5.04</b> / g',
-    'INDIA 22K <b>₹11,525</b> / g','PAKISTAN 22K <b>Rs 31,648</b> / g','SRI LANKA 22K <b>Rs 36,786</b> / g'
+    'INDIA 22K <b>₹11,540</b> / g','PAKISTAN 22K <b>Rs 31,648</b> / g','SRI LANKA 22K <b>Rs 36,786</b> / g'
   ];
   var half=items.map(function(t){return '<span>'+t+' &nbsp;<i>◆</i></span>';}).join('');
   document.getElementById('tickerTrack').innerHTML=half+half;
@@ -1164,7 +1164,11 @@ calc();
   var NS='http://www.w3.org/2000/svg';
   var X0=58,X1=548,Y0=190,Y1=28;
   var state={metal:'gold',k:'k22',range:90};
+  var lastSig=null; /* draw-once guard: the chart redraws only when its state actually changes */
   var RM=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* PLAIN = touch / small screen: no SVG glow filter (slow raster path on
+     mobile GPUs) and, per the stylesheet, no running-light border there. */
+  var PLAIN=window.matchMedia&&((window.matchMedia('(hover: none)').matches)||(window.matchMedia('(max-width: 1080px)').matches));
   function el(tag,attrs){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);return e;}
   function series(){
     var H=(typeof HIST!=='undefined'&&HIST)||null;
@@ -1179,6 +1183,10 @@ calc();
   function fv(v){return state.metal==='silver'?v.toFixed(2):Math.round(v).toLocaleString('en-US');}
   function fd(iso){return new Date(iso+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'});}
   function draw(){
+    var G0=window.GR||null;
+    var sig=state.metal+'|'+state.k+'|'+state.range+'|'+(G0?(G0.k24+'/'+G0.silver):'nogr');
+    if(sig===lastSig)return; /* same state = same picture; never redraw twice */
+    lastSig=sig;
     var pts=series();
     while(svg.firstChild)svg.removeChild(svg.firstChild);
     var gold=state.metal==='gold';
@@ -1189,9 +1197,11 @@ calc();
     var lg=el('linearGradient',{id:'ag2',x1:'0',y1:'0',x2:'0',y2:'1'});
     (gold?[['0','rgba(247,231,187,.50)'],['.45','rgba(207,161,79,.16)'],['1','rgba(207,161,79,.02)']]:[['0','rgba(230,238,245,.42)'],['.45','rgba(160,178,196,.14)'],['1','rgba(160,178,196,.02)']]).forEach(function(s){var st=el('stop',{offset:s[0],'stop-color':s[1]});lg.appendChild(st);});
     defs.appendChild(lg);
-    var flt=el('filter',{id:'lineGlow',x:'-20%',y:'-60%',width:'140%',height:'220%'});
-    flt.appendChild(el('feDropShadow',{dx:'0',dy:'2.5',stdDeviation:'2.2','flood-color':gold?'#8a6a2f':'#5b6b7a','flood-opacity':'0.45'}));
-    defs.appendChild(flt);
+    if(!PLAIN){
+      var flt=el('filter',{id:'lineGlow',x:'-20%',y:'-60%',width:'140%',height:'220%'});
+      flt.appendChild(el('feDropShadow',{dx:'0',dy:'2.5',stdDeviation:'2.2','flood-color':gold?'#8a6a2f':'#5b6b7a','flood-opacity':'0.45'}));
+      defs.appendChild(flt);
+    }
     svg.appendChild(defs);
     if(pts.length<2){
       var t=el('text',{x:280,y:118,'text-anchor':'middle','font-size':13,fill:'#c9b489','font-weight':700});
@@ -1217,7 +1227,9 @@ calc();
     svg.appendChild(area);
     var depth=el('path',{d:line,fill:'none',stroke:gold?'rgba(120,86,32,.45)':'rgba(70,84,98,.5)','stroke-width':3,transform:'translate(0 4)','stroke-linejoin':'round','stroke-linecap':'round'});
     svg.appendChild(depth);
-    var lp=el('path',{d:line,fill:'none',stroke:gold?'#ecc987':'#d7e1ea','stroke-width':2.6,'stroke-linejoin':'round','stroke-linecap':'round',filter:'url(#lineGlow)'});
+    var lpAttrs={d:line,fill:'none',stroke:gold?'#ecc987':'#d7e1ea','stroke-width':2.6,'stroke-linejoin':'round','stroke-linecap':'round'};
+    if(!PLAIN)lpAttrs.filter='url(#lineGlow)';
+    var lp=el('path',lpAttrs);
     svg.appendChild(lp);
     pts.forEach(function(p,i){
       var coin=el('g',{transform:'translate('+X(i).toFixed(1)+' '+Y(p.v).toFixed(1)+')'});
@@ -1261,7 +1273,7 @@ calc();
 /* ---------- compare with your country (search only) ---------- */
 (function(){
   var SPECIAL=[
-    {name:'India',sym:'\u20B9',r24:12573,r22:11525,fx:25.2104,note:'Kochi jeweller board rate (GoldPricesIndia) \u00B7 incl. duty & GST \u00B7 21 Dec 2026'},
+    {name:'India',sym:'\u20B9',r24:12589,r22:11540,fx:25.2104,note:'Kochi jeweller board rate (GoldPricesIndia) \u00B7 incl. duty & GST \u00B7 21 Dec 2026'},
     {name:'Pakistan',sym:'Rs ',r24:34526,r22:31648,fx:75.3374,note:'Karachi Sarafa board rate (indicative)'},
     {name:'Sri Lanka',sym:'Rs ',r24:40159,r22:36786,fx:90.7185,note:'Indicative local market rate'}
   ];
@@ -1459,9 +1471,9 @@ calc();
    SNAP.spot24/spot22 are kept solely as the compare section's world-spot
    reference values.) */
 (function(){
-  var SNAP={k24:439.25,k22:406.75,k21:390.00,k18:334.25,k14:260.75,sv:5.03,sv925:4.65,spot24:429.11,spot22:397.36,pk24:440.75,pk22:408.25,pk21:391.50,pk18:335.50,pk14:260.75,psv:5.04,pdate:'21 Dec 2026'};
+  var SNAP={k24:439.25,k22:406.75,k21:390.00,k18:334.25,k14:260.75,sv:5.03,sv925:4.65,spot24:430.12,spot22:398.30,pk24:440.75,pk22:408.25,pk21:391.50,pk18:335.50,pk14:260.75,psv:5.04,pdate:'21 Dec 2026'};
   window.GR={live:false,k24:SNAP.k24,k22:SNAP.k22,k21:SNAP.k21,k18:SNAP.k18,k14:SNAP.k14,sv:SNAP.sv,sv925:SNAP.sv925,spot24:SNAP.spot24,spot22:SNAP.spot22,pk24:SNAP.pk24||0,pk22:SNAP.pk22||0,pk21:SNAP.pk21||0,pk18:SNAP.pk18||0,pk14:SNAP.pk14||0,psv:SNAP.psv||0,factor:1};
-  window.GR_LABEL='today, 21 Dec 2026';window.GR_TS=1797857687634;
+  window.GR_LABEL='today, 21 Dec 2026';window.GR_TS=1797860194408;
   function f2(n){return n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
   function f0(n){return n.toLocaleString('en-US',{maximumFractionDigits:0});}
   function setLive(key,v){
@@ -1492,7 +1504,7 @@ calc();
     function chgH(cur,prev){if(!(prev>0))return '';var dv=Math.round((cur-prev)*100)/100;if(!dv)return '';return ' <span class="'+(dv>0?'tk-up':'tk-dn')+'">'+(dv>0?'\u25B2 +':'\u25BC \u2212')+Math.abs(dv).toFixed(2)+'</span>';}
     var tt=document.getElementById('tickerTrack');
     if(tt){var f=G.factor;
-      var items=['24K GOLD <b>AED '+f2(G.k24)+'</b> / g'+chgH(G.k24,G.pk24),'22K GOLD <b>AED '+f2(G.k22)+'</b> / g'+chgH(G.k22,G.pk22),'SILVER 999 <b>AED '+f2(G.sv)+'</b> / g','INDIA 22K <b>\u20B9'+Math.round(11525*f).toLocaleString('en-US')+'</b> / g','PAKISTAN 22K <b>Rs '+Math.round(31648*f).toLocaleString('en-US')+'</b> / g','SRI LANKA 22K <b>Rs '+Math.round(36786*f).toLocaleString('en-US')+'</b> / g'];
+      var items=['24K GOLD <b>AED '+f2(G.k24)+'</b> / g'+chgH(G.k24,G.pk24),'22K GOLD <b>AED '+f2(G.k22)+'</b> / g'+chgH(G.k22,G.pk22),'SILVER 999 <b>AED '+f2(G.sv)+'</b> / g','INDIA 22K <b>\u20B9'+Math.round(11540*f).toLocaleString('en-US')+'</b> / g','PAKISTAN 22K <b>Rs '+Math.round(31648*f).toLocaleString('en-US')+'</b> / g','SRI LANKA 22K <b>Rs '+Math.round(36786*f).toLocaleString('en-US')+'</b> / g'];
       var half=items.map(function(t){return '<span>'+t+' &nbsp;<i>\u25C6</i></span>';}).join('');
       tt.innerHTML=half+half;}
     document.querySelectorAll('[data-svmult]').forEach(function(e){e.textContent='AED '+f2(G.sv*parseFloat(e.getAttribute('data-svmult')));});
@@ -2233,6 +2245,25 @@ body{overflow-x:clip}
 .gs-silver-fig{margin:14px 0 0}
 .gs-silver-fig img{display:block;width:100%;height:118px;object-fit:cover;object-position:50% 42%;border-radius:6px;border:1px solid rgba(207,217,228,.35);box-shadow:0 8px 18px rgba(0,0,0,.35)}
 .gs-silver-fig figcaption{margin-top:7px;font-family:var(--caps);font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#aebdc9;text-align:center}
+/* ===== Price Chart ghost-cascade fix (owner's Android photo, 21 Dec) =====
+   On the Price Chart pane the range buttons repeated in a cascade of
+   ghost layers down the screen. The DOM was never duplicated (verified:
+   one SVG, one control set, and draw() clears the SVG before drawing) -
+   the culprit was the running-light border: #chart::after animates the
+   registered custom property --rl-a inside a conic-gradient, which
+   cannot be composited, so the whole (large) panel repaints on the main
+   thread every frame, forever, including mid-scroll. On a weak Android
+   GPU the compositor falls behind and stamps stale tiles of the panel
+   as it scrolls - the ghost cascade. The chart line's SVG feDropShadow
+   filter (url(#lineGlow)) additionally forced the SVG onto the slow
+   rasterisation path. On touch / small screens the panel is now plain
+   and static: no running light (the static gold border + inner frame
+   line stay), a lighter shadow, and the chart script skips the glow
+   filter there (PLAIN flag in the chart script). Desktop unchanged. */
+@media (hover:none), (max-width:1080px){
+  #chart::after{animation:none;display:none}
+  #chart{box-shadow:inset 0 1px 0 rgba(247,231,187,.20),inset 0 0 0 1px rgba(0,0,0,.35),0 8px 18px rgba(0,0,0,.35)}
+}
 </style>
 <script>
 /* ---------- In-flow ad frames (phone / tablet): the owner's two billboard
