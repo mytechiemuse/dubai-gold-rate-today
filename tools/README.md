@@ -9,16 +9,22 @@ so it works even when Muse is at its limit.
 1. **Gold & silver snapshot** in `index.html` — PRIMARY source: the official
    Dubai Jewellery Group board published on dubaicityofgold.com (24K/22K/
    21K/18K/14K, server-rendered in that page's HTML). The exact board values
-   are baked in, and the page's live premium factor is recalibrated against
-   the board so the in-browser refresh tracks it. If the board can't be
-   fetched or parsed sanely, the robot falls back to the live spot price
+   are baked in, and they are the ONLY gold/silver rates the page ever
+   shows: the visitor's browser deliberately does not re-price metals from
+   the live spot market, because spot-derived estimates drift away from
+   the board jewellers actually charge. If the board can't be fetched or
+   parsed sanely, the robot falls back to the live spot price
    (api.gold-api.com, backup: fawazahmed0 dataset) converted at the USD/AED
    peg 3.6725 with the original premium/karat ratios. Silver always comes
-   from spot. This snapshot is the fallback visitors see if their browser
-   can't fetch a live price, and what Google sees. (Visitors' browsers ALSO
-   fetch the live price directly on every visit — that part never needed
-   the robot.)
-2. **Send-money comparison rates** (the `XRATES` block in `index.html`) —
+   from spot. (Only the currency converter and the send-money section fetch
+   live FX in the visitor's browser.)
+2. **India compare rate** — the compare section's India entry is baked from
+   the published Kochi jeweller board rate on goldpricesindia.com (per-gram
+   24K/22K in INR, import duty & GST included — India's retail rate is not
+   a spot conversion). It is cross-checked (10 g vs per-gram, 22K/24K
+   purity ratio, page date) before baking; any failure keeps the previous
+   values. The ticker's India 22K mentions are updated to match.
+3. **Send-money comparison rates** (the `XRATES` block in `index.html`) —
    mid-market AED→INR/PKR/PHP/LKR from open.er-api.com, Aspora's published
    rates from aspora.com (INR & PHP pages), Wise's published rates from
    wise.com converter pages. If a source fails, the previous value is kept.

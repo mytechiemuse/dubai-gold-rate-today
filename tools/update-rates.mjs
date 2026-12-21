@@ -7,19 +7,27 @@
  *      board published on dubaicityofgold.com (its homepage server-renders
  *      the board rates 24K/22K/21K/18K/14K in plain HTML). Those exact board
  *      values are baked into the snapshot in index.html (the `var SNAP={...}`
- *      block, the page title / meta / visible dates), and the page's
- *      live-estimate premium factor is recalibrated against the board
- *      (board 24K / current spot-derived raw 24K, stored as SNAP.spot24) so
- *      the in-browser 60-second refresh tracks the board too. FALLBACK: if
- *      the DJG page cannot be fetched or parsed sanely, the previous method
- *      is used — live international spot (api.gold-api.com; backup: the
- *      fawazahmed0 currency dataset) at the fixed USD/AED peg 3.6725 with
- *      the original premium/karat ratios. Silver always comes from spot
- *      (the DJG board does not list silver). The page's own browser code
- *      still fetches a live price for every visitor; this snapshot is the
- *      fallback for anyone whose browser cannot fetch, and it is what
- *      search engines see.
- *   2. TRANSFER RATES — refreshes the `XRATES` block used by the
+ *      block, the page title / meta / visible dates). The page shows ONLY
+ *      this snapshot for gold and silver — the visitor's browser does not
+ *      re-price metals from the live spot market, because spot-derived
+ *      estimates drift away from the board jewellers actually charge.
+ *      SNAP.spot24/spot22 (the current spot-derived raw values) are kept
+ *      solely as the compare section's world-spot reference values.
+ *      FALLBACK: if the DJG page cannot be fetched or parsed sanely, the
+ *      previous method is used — live international spot
+ *      (api.gold-api.com; backup: the fawazahmed0 currency dataset) at the
+ *      fixed USD/AED peg 3.6725 with the original premium/karat ratios.
+ *      Silver always comes from spot (the DJG board does not list silver).
+ *   2. INDIA COMPARE RATE — the compare section's India entry is baked
+ *      from the published Kochi jeweller board rate on goldpricesindia.com
+ *      (per-gram 24K/22K in INR, duty & GST included — India's retail rate
+ *      is NOT a spot conversion). Malabar's own site is not readable by
+ *      plain fetch (JS app / 404), and IBJA's published karat ladder fails
+ *      the purity-ratio sanity check, so neither is used. Any fetch or
+ *      sanity failure keeps the previous baked India values — nothing is
+ *      ever invented. The two ticker mentions of the India 22K rate are
+ *      kept in step with the same value.
+ *   3. TRANSFER RATES — refreshes the `XRATES` block used by the
  *      "Send Money Home — Compare Today's Rates" section:
  *        - mid-market AED rates for INR/PKR/PHP/LKR from open.er-api.com
  *        - Aspora's published rates from aspora.com's public live-rates
@@ -119,6 +127,37 @@ async function fetchDJG() {
   } catch (e) { return null; }
 }
 
+/* India compare rate: goldpricesindia.com's Kochi page server-renders the
+   Kerala jeweller board rate in its meta description, e.g.
+   "Gold price in Kochi today (21 Dec 2026): 24K is ₹1,26,310 &amp; 22K is
+   ₹1,15,790 per 10g (₹12,631/g); ..." — per-gram values, duty & GST incl.
+   Returns {r24, r22, date} (INR per gram) or null on any problem. The
+   10 g / per-gram cross-check and the 22K/24K purity-ratio check keep a
+   garbled or stale page from ever being baked. */
+async function fetchIndia() {
+  try {
+    const h = await fetchText('https://www.goldpricesindia.com/cities/kochi/');
+    const m = h.match(/24K is \u20B9([\d,]+) &amp; 22K is \u20B9([\d,]+) per 10g \(\u20B9([\d,]+)\/g\)/);
+    if (!m) return null;
+    const num = (s) => parseFloat(s.replace(/,/g, ''));
+    const per10_24 = num(m[1]), per10_22 = num(m[2]), g24 = num(m[3]);
+    const g22 = per10_22 / 10;
+    if (!(g24 > 5000 && g24 < 30000)) return null;
+    if (Math.abs(g24 * 10 - per10_24) > 20) return null;
+    const ratio = g22 / g24;
+    if (ratio < 0.90 || ratio > 0.93) return null;
+    const dm = h.match(/Gold price in Kochi today \((\d{1,2} [A-Z][a-z]{2} \d{4})\)/);
+    if (!dm) return null;
+    /* freshness: the page's stated date must be within 3 days of today (IST) */
+    const istToday = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric' }).format(new Date());
+    const dayMs = 86400000;
+    const pd = (s) => { const d = new Date(s + ' UTC'); return isNaN(d) ? null : Math.floor(d.getTime() / dayMs); };
+    const a = pd(dm[1]), b = pd(istToday);
+    if (a === null || b === null || Math.abs(b - a) > 3) return null;
+    return { r24: g24, r22: g22, date: dm[1] };
+  } catch (e) { return null; }
+}
+
 function dubaiDates() {
   const now = new Date();
   const fmt = (opts) => new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Dubai', ...opts }).format(now);
@@ -149,8 +188,8 @@ async function main() {
   let k24, k22, k21, k18, k14, spot24, spot22, src;
   if (djg && saneVsCurrent(djg.k24)) {
     /* Board values are used exactly as published. spot24 stores the current
-       spot-derived raw 24K, so the page's premium factor (SNAP.k24 /
-       SNAP.spot24) recalibrates the live in-browser estimate to the board. */
+       spot-derived raw 24K, kept only as the compare section's world-spot
+       reference (the page never re-prices gold in the browser). */
     k24 = djg.k24; k22 = djg.k22; k21 = djg.k21; k18 = djg.k18; k14 = djg.k14;
     if (xau && xau >= 1000 && xau <= 10000) spot24 = r2(xau / TROY * PEG);
     else if (oldSpot24) spot24 = oldSpot24;
@@ -245,10 +284,32 @@ async function main() {
   const newXr = '/*XRATES-BEGIN*/' + JSON.stringify(xr) + '/*XRATES-END*/';
   out = out.replace(/\/\*XRATES-BEGIN\*\/[\s\S]*?\/\*XRATES-END\*\//, newXr);
 
-  /* ---- 3) write only if changed ---- */
+  /* ---- 3) India compare rate (published Kochi jeweller board) ----
+     Fail-soft by design: any problem keeps the previous baked values. */
+  let indiaNote = 'unchanged';
+  const ind = await fetchIndia();
+  const indM = out.match(/\{name:'India',sym:'[^']*',r24:([\d.]+),r22:([\d.]+),fx:([\d.]+),note:'[^']*'\}/);
+  if (ind && indM) {
+    const curI24 = parseFloat(indM[1]);
+    if (Math.abs(ind.r24 - curI24) / curI24 <= 0.25) {
+      const fxInr = (xr.mid && xr.mid.INR) ? xr.mid.INR : parseFloat(indM[3]);
+      const note = 'Kochi jeweller board rate (GoldPricesIndia) \\u00B7 incl. duty & GST \\u00B7 ' + ind.date;
+      out = out.replace(indM[0],
+        "{name:'India',sym:'\\u20B9',r24:" + ind.r24 + ',r22:' + ind.r22 + ',fx:' + fxInr + ",note:'" + note + "'}");
+      /* keep the two ticker mentions of the India 22K rate in step */
+      out = out.replace(/Math\.round\(\d+\*f\)/, 'Math.round(' + ind.r22 + '*f)');
+      out = out.replace(/INDIA 22K <b>\u20B9[\d,]+<\/b>/, 'INDIA 22K <b>\u20B9' + ind.r22.toLocaleString('en-IN') + '</b>');
+      indiaNote = `refreshed (24K \u20B9${ind.r24}/g, 22K \u20B9${ind.r22}/g, ${ind.date})`;
+    } else console.error('WARN: India rate differs from current by >25% — keeping previous compare values.');
+  } else {
+    if (!ind) console.error('WARN: India rate fetch/parse failed — keeping previous compare values.');
+    if (ind && !indM) console.error('WARN: India compare entry not found in page — skipping India update.');
+  }
+
+  /* ---- 4) write only if changed ---- */
   if (out === html) { console.log('No changes — index.html already up to date.'); return; }
   await writeFile(INDEX, out, 'utf8');
-  console.log(`Updated index.html: 24K AED ${f2(k24)}/g [source: ${src}], silver AED ${f2(sv)}/g, snapshot date ${D.long}; transfer rates ${xrChanged ? 'refreshed (' + xr.date + ')' : 'unchanged'}.`);
+  console.log(`Updated index.html: 24K AED ${f2(k24)}/g [source: ${src}], silver AED ${f2(sv)}/g, snapshot date ${D.long}; transfer rates ${xrChanged ? 'refreshed (' + xr.date + ')' : 'unchanged'}; India compare ${indiaNote}.`);
 }
 
 main().catch((e) => fail(e && e.message ? e.message : String(e)));

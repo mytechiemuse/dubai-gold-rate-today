@@ -15,7 +15,7 @@
 <title>Dubai Gold Rate Today — 22K AED 409.50, 24K AED 442.25 per Gram (21 Dec 2026)</title>
 <link rel="canonical" href="https://mytechiemuse.github.io/dubai-gold-rate-today/">
 <meta property="og:url" content="https://mytechiemuse.github.io/dubai-gold-rate-today/">
-<meta name="description" content="Dubai gold rate today, 21 December 2026: 24K AED 442.25/g, 22K AED 409.50/g, 21K AED 392.50/g, 18K AED 336.50/g. Silver AED 5.07/g. Compare the gold rate in 158 countries with Dubai, plus a making-charge calculator and currency converter.">
+<meta name="description" content="Dubai gold rate today, 21 December 2026: 24K AED 442.25/g, 22K AED 409.50/g, 21K AED 392.50/g, 18K AED 336.50/g. Silver AED 5.06/g. Compare the gold rate in 158 countries with Dubai, plus a making-charge calculator and currency converter.">
 <meta name="keywords" content="Dubai gold rate today, gold price Dubai, 22K gold rate Dubai, 24K gold price UAE, gold rate per gram Dubai, silver rate Dubai today, Dubai Jewellery Group gold rate, gold rate India vs Dubai, Pakistan gold rate, Sri Lanka gold rate, Dubai vs India gold price comparison">
 <meta property="og:title" content="Dubai Gold Rate Today — 22K AED 409.50/g">
 <meta property="og:description" content="Today's Dubai gold rates for 24K, 22K, 21K & 18K in AED per gram, plus silver rate, gold rates for 158 countries compared with Dubai, and a making-charge calculator.">
@@ -407,6 +407,26 @@ footer a{color:var(--gold2);font-weight:700}
 .tabbtn{font:700 14px Manrope,sans-serif;padding:10px 18px;border-radius:999px;border:1px solid #d9c48d;background:#fffdf6;color:#6b5518;cursor:pointer;transition:all .18s}
 .tabbtn:hover{border-color:#b98a1e;color:#4a3807}
 .tabbtn.active{background:linear-gradient(135deg,#e9c766,#c9962a);color:#3a2a04;border-color:#b98a1e;box-shadow:0 6px 16px rgba(160,120,30,.28)}
+/* the full hero belongs to the Home tab only; other tabs get the slim topbar + this sticky tab bar */
+#heroSec[hidden]{display:none!important}
+.tabbar{position:sticky;top:10px;z-index:60;background:rgba(255,253,246,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:8px;border:1px solid rgba(217,196,141,.75);border-radius:999px;box-shadow:0 8px 24px rgba(90,66,10,.14)}
+/* the language pill is a label, not a switcher — keep it quiet so it does not look tappable */
+.langpill{border-color:transparent;background:none;box-shadow:none;cursor:default}
+/* picture cards are tappable: they open the photo lightbox */
+.jewel figure{cursor:pointer;transition:transform .25s ease,box-shadow .25s ease}
+.jewel figure:hover{transform:translateY(-4px);box-shadow:0 22px 44px rgba(0,0,0,.5)}
+.jewel figure:focus-visible{outline:3px solid #c9962a;outline-offset:3px}
+/* photo lightbox: slow Ken Burns zoom + gentle 3D tilt */
+.lightbox{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;background:rgba(10,6,2,.92);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:22px;perspective:1200px}
+.lightbox[hidden]{display:none!important}
+.lb-stage{margin:0;max-width:min(1060px,94vw);text-align:center;animation:lbtilt 11s ease-in-out infinite alternate}
+.lb-stage img{display:block;max-width:100%;max-height:78vh;margin:0 auto;border-radius:20px;border:1px solid rgba(236,201,135,.45);box-shadow:0 34px 80px rgba(0,0,0,.65);animation:lbkenburns 16s ease-in-out infinite alternate}
+.lb-stage figcaption{margin-top:16px;font-family:var(--serif);font-weight:700;font-size:clamp(19px,3vw,27px);color:#fff6d8;text-shadow:0 3px 16px rgba(0,0,0,.8)}
+.lb-close{position:absolute;top:16px;right:18px;width:46px;height:46px;border-radius:50%;border:1px solid rgba(236,201,135,.55);background:rgba(23,16,10,.88);color:#ffe9a8;font-size:26px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:2}
+.lb-close:hover{background:rgba(60,42,10,.96)}
+@keyframes lbkenburns{from{transform:scale(1) translate(0,0)}to{transform:scale(1.13) translate(-1.2%,1%)}}
+@keyframes lbtilt{from{transform:rotateX(1.6deg) rotateY(-2.2deg)}to{transform:rotateX(-1.6deg) rotateY(2.2deg)}}
+@media(prefers-reduced-motion:reduce){.lb-stage,.lb-stage img{animation:none}.jewel figure{transition:none}}
 .fresh{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:6px 13px;border-radius:999px;background:rgba(255,255,255,.6);border:1px solid rgba(160,128,52,.35);font:600 13px Manrope,sans-serif;color:#5c5340}
 .fresh-dot{width:9px;height:9px;border-radius:50%;background:#b3a06b;flex:none}
 .fresh.is-live .fresh-dot{background:#1da851;animation:fpulse 2s infinite}
@@ -442,7 +462,7 @@ footer .advertise{margin-top:12px}
   <div class="ticker-track" id="tickerTrack"></div>
 </div>
 
-<section class="hero">
+<section class="hero" id="heroSec">
 <div class="hero-bokeh" aria-hidden="true"></div>
 <svg class="hero-bars" viewBox="0 0 560 260" fill="none" aria-hidden="true">
 <path d="M10 240 L110 205 L205 218 L300 160 L395 172 L470 105 L548 40" stroke="#ecc987" stroke-width="3" stroke-linecap="round"/>
@@ -461,13 +481,13 @@ footer .advertise{margin-top:12px}
 <div class="price-plate">
   <div class="big"><span class="k">22K</span><span class="v" data-live="k22" data-fmt="aed">AED 409.50</span><span class="u">/ gram</span></div>
 </div>
-<div class="fresh" id="freshMain"><span class="fresh-dot" aria-hidden="true"></span><span id="freshTxt">Showing rates as of 21 Dec 2026</span></div>
+<div class="fresh" id="freshMain"><span class="fresh-dot" aria-hidden="true"></span><span id="freshTxt">Dubai board rate (DJG) · Updated 21 Dec 2026</span></div>
 <br>
 <a class="cta" href="#rates">Check today's gold rate
 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
 
 
-<p class="note" id="rateNote">Dubai Jewellery Group retail rate · snapshot of 21 December 2026. The same rate applies across Dubai, Abu Dhabi &amp; Sharjah — shops add their own making charges and 5% VAT on jewellery.</p>
+<p class="note" id="rateNote">This is the official Dubai Jewellery Group (DJG) board rate — snapshot of 21 December 2026, refreshed automatically several times a day. It is NOT a live spot-market estimate: it is the exact board rate Dubai jewellers follow. The same rate applies across Dubai, Abu Dhabi &amp; Sharjah — shops add their own making charges and 5% VAT on jewellery.</p>
 </div>
 
 <div class="hero-art">
@@ -560,9 +580,9 @@ footer .advertise{margin-top:12px}
 <h2 id="silver">Silver rate <span class="gold">today</span></h2>
 <p class="sub">Silver follows the international spot price; there is no fixed Dubai retail silver rate.</p>
 <div class="silver">
-<div><strong>Fine silver 999</strong><div class="p"><span data-live="sv" data-fmt="aed">AED 5.08</span> <small>/ gram</small></div></div>
-<div><strong>Sterling 925</strong><div class="p"><span data-live="sv925" data-fmt="aed">AED 4.70</span> <small>/ gram</small></div></div>
-<div><strong>1 kg fine silver</strong><div class="p"><span data-live="svx1000" data-fmt="aedc0">AED 5,080</span></div></div>
+<div><strong>Fine silver 999</strong><div class="p"><span data-live="sv" data-fmt="aed">AED 5.06</span> <small>/ gram</small></div></div>
+<div><strong>Sterling 925</strong><div class="p"><span data-live="sv925" data-fmt="aed">AED 4.68</span> <small>/ gram</small></div></div>
+<div><strong>1 kg fine silver</strong><div class="p"><span data-live="svx1000" data-fmt="aedc0">AED 5,060</span></div></div>
 </div>
 
 <div class="jewel jewel-duo">
@@ -634,7 +654,7 @@ footer .advertise{margin-top:12px}
 
 
 <footer>
-<span id="footRate">20 December 2026 · Dubai morning rate.</span><br>
+<span id="footRate">Dubai board rate (DJG) — refreshed automatically several times a day.</span><br>
 Sources: <a href="https://meltvalue.com/ae/gold-price">meltvalue.com</a> · <a href="https://www.goldpricesindia.com/cities/kochi/">goldpricesindia.com</a> · <a href="https://khabr.pk/en/gold-price">khabr.pk</a> · <a href="https://apps.findit.lk/Gold-Price-Today-Sri-Lanka">findit.lk</a> · <a href="https://goldrateshub.com/">goldrateshub.com</a><br>
 Indicative only — confirm the live rate with the jeweller before buying.<br>
 © 2026 Dubai Gold Rate Today. All rights reserved. · <a href="#privacy">Privacy Policy</a>
@@ -647,15 +667,15 @@ Indicative only — confirm the live rate with the jeweller before buying.<br>
 <div class="trio-panel" id="chart">
 <h3><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5 14.6 9l7 .7-5.2 4.6 1.5 6.9L12 17.7l-5.9 3.5 1.5-6.9L2.4 9.7l7-.7L12 2.5Z"/></svg>Gold Price Chart
 <span class="chart-tabs" role="group" aria-label="Choose karat for the chart">
-<button type="button" data-karat="440.75" aria-pressed="false">24K</button>
-<button type="button" data-karat="408.25" aria-pressed="true">22K</button>
-<button type="button" data-karat="391.50" aria-pressed="false">21K</button>
-<button type="button" data-karat="335.50" aria-pressed="false">18K</button>
+<button type="button" data-karat="442.25" aria-pressed="false">24K</button>
+<button type="button" data-karat="409.50" aria-pressed="true">22K</button>
+<button type="button" data-karat="392.50" aria-pressed="false">21K</button>
+<button type="button" data-karat="336.50" aria-pressed="false">18K</button>
 </span></h3>
 <div class="chart-wrap">
 <svg id="priceChart" viewBox="0 0 560 232" role="img" aria-label="Line chart of today's gold value in AED as weight rises from 1 gram to 20 grams"></svg>
 </div>
-<p class="chart-cap" id="chartCap">22K gold value by weight · today, 20 Dec 2026 · before making charges &amp; VAT</p>
+<p class="chart-cap" id="chartCap">22K gold value by weight · today, 21 Dec 2026 · before making charges &amp; VAT</p>
 </div>
 </div>
 
@@ -763,16 +783,16 @@ Indicative only — confirm the live rate with the jeweller before buying.<br>
 /* ---------- ticker ---------- */
 (function(){
   var items=[
-    '24K GOLD <b>AED 440.75</b> / g','22K GOLD <b>AED 408.25</b> / g',
-    '21K GOLD <b>AED 391.50</b> / g','18K GOLD <b>AED 335.50</b> / g',
-    'SILVER 999 <b>AED 5.07</b> / g','INDIA 22K <b>₹11,593</b> / g','PAKISTAN 22K <b>Rs 31,648</b> / g','SRI LANKA 22K <b>Rs 36,786</b> / g','DUBAI · ABU DHABI · SHARJAH — SAME RATE'
+    '24K GOLD <b>AED 442.25</b> / g','22K GOLD <b>AED 409.50</b> / g',
+    '21K GOLD <b>AED 392.50</b> / g','18K GOLD <b>AED 336.50</b> / g','14K GOLD <b>AED 262.50</b> / g',
+    'SILVER 999 <b>AED 5.07</b> / g','INDIA 22K <b>₹11,571</b> / g','PAKISTAN 22K <b>Rs 31,648</b> / g','SRI LANKA 22K <b>Rs 36,786</b> / g','DUBAI · ABU DHABI · SHARJAH — SAME RATE'
   ];
   var half=items.map(function(t){return '<span>'+t+' &nbsp;<i>◆</i></span>';}).join('');
   document.getElementById('tickerTrack').innerHTML=half+half;
 })();
 
 /* ---------- weight table + gold calculator ---------- */
-var RATES={w:[1,2,5,8,10,20,31.1035,100],k:[440.75,408.25,391.50,335.50]};
+var RATES={w:[1,2,5,8,10,20,31.1035,100],k:[442.25,409.50,392.50,336.50]};
 function fmt(n){return 'AED '+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
 var tb=document.getElementById('wtab');
 RATES.w.forEach(function(g){
@@ -877,9 +897,9 @@ calc();
       var vt=el('text',{x:p[0],y:Math.max(14,p[1]-11),'text-anchor':'middle','font-size':11.5,fill:'#f6efdd','font-weight':800});
       vt.textContent=(rate*W[i]).toLocaleString('en-US',{maximumFractionDigits:0});svg.appendChild(vt);
     });
-    cap.textContent=label+' gold value by weight \u00B7 '+(window.GR_LABEL||'today, 20 Dec 2026')+' \u00B7 before making charges & VAT';
+    cap.textContent=label+' gold value by weight \u00B7 '+(window.GR_LABEL||'today, 21 Dec 2026')+' \u00B7 before making charges & VAT';
   }
-  draw(408.25,'22K');
+  draw(409.50,'22K');
   document.querySelectorAll('.chart-tabs button').forEach(function(b){
     b.addEventListener('click',function(){
       document.querySelectorAll('.chart-tabs button').forEach(function(x){x.setAttribute('aria-pressed','false');});
@@ -892,8 +912,8 @@ calc();
 /* ---------- compare with your country (search only) ---------- */
 (function(){
   var SPECIAL=[
-    {name:'India',sym:'\u20B9',r24:12647,r22:11593,fx:25.233,note:'Local market rate, incl. import duty &amp; GST'},
-    {name:'Pakistan',sym:'Rs ',r24:34526,r22:31648,fx:75.3374,note:'Karachi Sarafa board rate'},
+    {name:'India',sym:'\u20B9',r24:12623,r22:11571,fx:25.2104,note:'Kochi jeweller board rate (GoldPricesIndia) \u00B7 incl. duty & GST \u00B7 21 Dec 2026'},
+    {name:'Pakistan',sym:'Rs ',r24:34526,r22:31648,fx:75.3374,note:'Karachi Sarafa board rate (indicative)'},
     {name:'Sri Lanka',sym:'Rs ',r24:40159,r22:36786,fx:90.7185,note:'Indicative local market rate'}
   ];
   var WORLD=[
@@ -957,10 +977,10 @@ calc();
   var POPULAR=FEATURED.map(function(f){return f[0];});
   var ALIAS={usa:'united states',america:'united states',uk:'united kingdom',england:'united kingdom',britain:'united kingdom',turkey:'t\u00FCrkiye',korea:'south korea',holland:'netherlands'};
   function F(){return window.GR?window.GR.factor:1;}
-  function DUBAI22(){return window.GR?window.GR.k22:408.25;}
-  function DUBAI24(){return window.GR?window.GR.k24:440.75;}
-  function SPOT22(){return window.GR?window.GR.spot22:395.61;}
-  function SPOT24(){return window.GR?window.GR.spot24:431.88;}
+  function DUBAI22(){return window.GR?window.GR.k22:409.50;}
+  function DUBAI24(){return window.GR?window.GR.k24:442.25;}
+  function SPOT22(){return window.GR?window.GR.spot22:399.47;}
+  function SPOT24(){return window.GR?window.GR.spot24:431.42;}
   var search=document.getElementById('worldSearch'),
       list=document.getElementById('worldList'),
       result=document.getElementById('cmpResult');
@@ -1057,25 +1077,21 @@ calc();
 </script>
 
 <script>
-/* ---------- live gold & silver rates (auto-update in the visitor's browser) ----------
-   Primary source: api.gold-api.com spot XAU/XAG (free, no key, CORS-open).
-   Backup source: the fawazahmed0 currency dataset via jsDelivr / pages.dev mirrors
-   (daily spot values) if the primary fails. Gold and silver are fetched
-   independently, so one failing never blocks the other.
-   USD spot is converted at the fixed AED peg 3.6725. The Dubai retail premium and
-   karat ratios of the 20 Dec 2026 Dubai Jewellery Group snapshot are preserved,
-   rounded to the nearest AED 0.25 like the published board rates.
-   The SNAP block below is ALSO refreshed about 4x a day by a GitHub Actions robot
-   (tools/update-rates.mjs), so even visitors whose browser cannot fetch a live
-   price see a recent snapshot instead of an old one. */
+/* ---------- gold & silver rates: the official DJG board snapshot ----------
+   Every gold and silver rate on this page comes from ONE source: the SNAP
+   block below, which tools/update-rates.mjs (GitHub Actions, about 4x a
+   day) bakes from the official Dubai Jewellery Group board published on
+   dubaicityofgold.com. The visitor's browser deliberately does NOT fetch
+   the live spot market for gold or silver — spot-derived estimates drift
+   away from the board rate jewellers actually charge, and this page must
+   show exactly the board rate, everywhere, always. (Only the currency
+   converter and the Send Money section fetch live FX in the browser.
+   SNAP.spot24/spot22 are kept solely as the compare section's world-spot
+   reference values.) */
 (function(){
-  var SNAP={k24:442.25,k22:409.50,k21:392.50,k18:336.50,k14:262.50,sv:5.07,sv925:4.69,spot24:431.42,spot22:399.47};
-  var TROY=31.1034768,PEG=3.6725;
-  var PREM=SNAP.k24/SNAP.spot24;
-  var R22=SNAP.k22/SNAP.k24,R21=SNAP.k21/SNAP.k24,R18=SNAP.k18/SNAP.k24,R14=SNAP.k14/SNAP.k24,RS22=SNAP.spot22/SNAP.spot24;
+  var SNAP={k24:442.25,k22:409.50,k21:392.50,k18:336.50,k14:262.50,sv:5.06,sv925:4.68,spot24:431.17,spot22:399.24};
   window.GR={live:false,k24:SNAP.k24,k22:SNAP.k22,k21:SNAP.k21,k18:SNAP.k18,k14:SNAP.k14,sv:SNAP.sv,sv925:SNAP.sv925,spot24:SNAP.spot24,spot22:SNAP.spot22,factor:1};
   window.GR_LABEL='today, 21 Dec 2026';
-  function q25(v){return Math.round(v*4)/4;}
   function f2(n){return n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
   function f0(n){return n.toLocaleString('en-US',{maximumFractionDigits:0});}
   function setLive(key,v){
@@ -1084,8 +1100,6 @@ calc();
       el.textContent=f==='num'?f2(v):f==='aedg'?'AED '+f2(v)+' / gram':f==='aedc0'?'AED '+f0(v):'AED '+f2(v);
     });
   }
-  function dstr(d){return d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});}
-  function dfull(d){return d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});}
   function apply(){
     var G=window.GR,kv=[G.k24,G.k22,G.k21,G.k18,G.k14],kn=['24K','22K','21K','18K','14K'];
     setLive('k24',G.k24);setLive('k22',G.k22);setLive('k21',G.k21);setLive('k18',G.k18);setLive('k14',G.k14);
@@ -1105,82 +1119,19 @@ calc();
     if(act)act.click();
     var tt=document.getElementById('tickerTrack');
     if(tt){var f=G.factor;
-      var items=['24K GOLD <b>AED '+f2(G.k24)+'</b> / g','22K GOLD <b>AED '+f2(G.k22)+'</b> / g','21K GOLD <b>AED '+f2(G.k21)+'</b> / g','18K GOLD <b>AED '+f2(G.k18)+'</b> / g','14K GOLD <b>AED '+f2(G.k14)+'</b> / g','SILVER 999 <b>AED '+f2(G.sv)+'</b> / g','INDIA 22K <b>\u20B9'+Math.round(11593*f).toLocaleString('en-US')+'</b> / g','PAKISTAN 22K <b>Rs '+Math.round(31648*f).toLocaleString('en-US')+'</b> / g','SRI LANKA 22K <b>Rs '+Math.round(36786*f).toLocaleString('en-US')+'</b> / g','DUBAI \u00B7 ABU DHABI \u00B7 SHARJAH \u2014 SAME RATE'];
+      var items=['24K GOLD <b>AED '+f2(G.k24)+'</b> / g','22K GOLD <b>AED '+f2(G.k22)+'</b> / g','21K GOLD <b>AED '+f2(G.k21)+'</b> / g','18K GOLD <b>AED '+f2(G.k18)+'</b> / g','14K GOLD <b>AED '+f2(G.k14)+'</b> / g','SILVER 999 <b>AED '+f2(G.sv)+'</b> / g','INDIA 22K <b>\u20B9'+Math.round(11571*f).toLocaleString('en-US')+'</b> / g','PAKISTAN 22K <b>Rs '+Math.round(31648*f).toLocaleString('en-US')+'</b> / g','SRI LANKA 22K <b>Rs '+Math.round(36786*f).toLocaleString('en-US')+'</b> / g','DUBAI \u00B7 ABU DHABI \u00B7 SHARJAH \u2014 SAME RATE'];
       var half=items.map(function(t){return '<span>'+t+' &nbsp;<i>\u25C6</i></span>';}).join('');
       tt.innerHTML=half+half;}
     if(window.__cmpRefresh)window.__cmpRefresh();
   }
-  function stamp(){
-    var now=new Date(),tstr=now.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
-    var note=document.getElementById('rateNote');
-    if(note)note.innerHTML='Indicative Dubai rate, updated automatically from the live international gold price \u00B7 last updated '+tstr+', '+dstr(now)+' (Dubai). The same rate applies across Dubai, Abu Dhabi &amp; Sharjah \u2014 shops add their own making charges and 5% VAT on jewellery.';
-    var lu=document.getElementById('lpUpdated');
-    if(lu)lu.textContent='Updated automatically \u00B7 '+tstr+', '+dstr(now)+' \u00B7 Dubai';
-    var pd=document.getElementById('pillDate');
-    if(pd)pd.textContent=dfull(now)+' \u00B7 Live';
-    var fr=document.getElementById('footRate');
-    if(fr)fr.textContent='Rates update automatically from the live international spot price \u00B7 Fallback snapshot kept fresh by an automatic checker.';
-  }
-  function gotGold(xau){
-    var spotAED=xau/TROY*PEG,G=window.GR;
-    G.spot24=spotAED;G.spot22=spotAED*RS22;
-    G.k24=q25(spotAED*PREM);
-    G.k22=q25(G.k24*R22);G.k21=q25(G.k24*R21);G.k18=q25(G.k24*R18);G.k14=q25(G.k24*R14);
-    G.factor=spotAED/SNAP.spot24;G.live=true;
-    window.GR_LABEL='today, '+dstr(new Date());
-    apply();stamp();lastOk=Date.now();freshRender();
-  }
-  function gotSilver(xag){
-    var G=window.GR;
-    G.sv=Math.round(xag/TROY*PEG*100)/100;
-    G.sv925=Math.round(G.sv*0.925*100)/100;
-    apply();lastOk=Date.now();freshRender();
-  }
-  function fj(u){return fetch(u,{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('fetch failed');return r.json();});}
-  function spotPrimary(sym){
-    return fj('https://api.gold-api.com/price/'+sym).then(function(j){
-      var v=parseFloat(j&&j.price);if(!(v>0))throw new Error('bad price');return v;});
-  }
-  function spotBackup(sym){
-    var key=sym.toLowerCase(),urls=[
-      'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/'+key+'.json',
-      'https://latest.currency-api.pages.dev/v1/currencies/'+key+'.json'];
-    var chain=Promise.reject();
-    urls.forEach(function(u){
-      chain=chain.catch(function(){return fj(u).then(function(j){
-        var v=parseFloat(j&&j[key]&&j[key].usd);if(!(v>0))throw new Error('bad price');return v;});});
-    });
-    return chain;
-  }
-  function loadSpot(sym,done){
-    spotPrimary(sym).then(done).catch(function(){spotBackup(sym).then(done).catch(function(){/* snapshot stays */});});
-  }
-  /* freshness label + per-minute auto-refresh */
-  var lastOk=0;
-  function freshRender(){
-    var txt;
-    if(lastOk){
-      var s=Math.max(0,Math.round((Date.now()-lastOk)/1000));
-      txt=s<45?'Updated just now':(s<90?'Updated 1 min ago':'Updated '+Math.round(s/60)+' min ago');
-    }else{
-      txt='Showing rates as of '+((window.GR_LABEL||'').replace('today, ',''));
-    }
-    var e1=document.getElementById('freshTxt'),e2=document.getElementById('freshTxt2');
-    if(e1)e1.textContent=txt;
-    if(e2)e2.textContent=txt;
-    var d1=document.getElementById('freshMain'),d2=document.getElementById('freshXfer');
-    if(d1)d1.classList.toggle('is-live',!!lastOk);
-    if(d2)d2.classList.toggle('is-live',!!lastOk);
-  }
-  /* render the (robot-refreshed) snapshot immediately, then try to go live */
+  /* Gold freshness label: an honest board reference, set once from the
+     robot-baked GR_LABEL. No ticking "minutes ago" clock — the gold rate
+     changes only when the robot republishes the board snapshot. */
+  var boardDate=(window.GR_LABEL||'').replace('today, ','');
+  var ft=document.getElementById('freshTxt');
+  if(ft)ft.textContent='Dubai board rate (DJG) \u00B7 Updated '+boardDate;
+  /* render the board snapshot into every rate element on the page */
   apply();
-  freshRender();
-  if(window.fetch){
-    loadSpot('XAU',gotGold);
-    loadSpot('XAG',gotSilver);
-    setInterval(function(){loadSpot('XAU',gotGold);loadSpot('XAG',gotSilver);},60000);
-  }
-  setInterval(freshRender,30000);
 })();
 </script>
 
@@ -1195,10 +1146,22 @@ calc();
    Botim and Remitly publish no public web rate (app-only) — no number is
    shown for them, only a link. */
 (function(){
-  var XRATES=/*XRATES-BEGIN*/{"date":"21 Dec 2026","mid":{"INR":25.2104,"PKR":75.3438,"PHP":17.4685,"LKR":90.6716},"aspora":{"INR":25.09,"PHP":17.47},"wise":{"INR":25.15,"PKR":75.26,"PHP":17.48,"LKR":90.69}}/*XRATES-END*/;
+  var XRATES=/*XRATES-BEGIN*/{"date":"21 Dec 2026","mid":{"INR":25.2104,"PKR":75.3438,"PHP":17.4685,"LKR":90.6716},"aspora":{"INR":25.09,"PHP":17.47},"wise":{"INR":25.14,"PKR":75.26,"PHP":17.47,"LKR":90.69}}/*XRATES-END*/;
   var SYM={INR:'\u20B9',PKR:'Rs ',PHP:'\u20B1',LKR:'Rs '};
   var RC={INR:'india',PKR:'pakistan',PHP:'philippines',LKR:'sri-lanka'};
   var cur='INR',midLive=null,aspLive={};
+  var lastXrOk=0;
+  function freshXrRender(){
+    var e=document.getElementById('freshTxt2'),d=document.getElementById('freshXfer');
+    if(!e)return;
+    if(lastXrOk){
+      var s=Math.max(0,Math.round((Date.now()-lastXrOk)/1000));
+      e.textContent=s<45?'Updated just now':(s<90?'Updated 1 min ago':'Updated '+Math.round(s/60)+' min ago');
+      if(d)d.classList.add('is-live');
+    }else{
+      e.textContent='Showing rates as of '+(XRATES.date||'');
+    }
+  }
   function esc(t){return t;}
   function gets(v,c){return SYM[c]+Math.round(v).toLocaleString('en-US');}
   function row(svc,rate,getsVal,src,badge){
@@ -1239,18 +1202,19 @@ calc();
     fetch('https://open.er-api.com/v6/latest/USD',{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){
       if(!j||j.result!=='success'||!j.rates||!j.rates.AED)return;
       midLive={};['INR','PKR','PHP','LKR'].forEach(function(c){if(j.rates[c])midLive[c]=j.rates[c]/j.rates.AED;});
-      render();
+      render();lastXrOk=Date.now();freshXrRender();
     }).catch(function(){});
     ['INR','PHP'].forEach(function(c){
       fetch('https://www.aspora.com/live-currency-rates/aed-to-'+c.toLowerCase(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(h){
         var m=h.match(new RegExp('1 AED<\\/span>[\\s\\S]{0,800}?(\\d+\\.\\d{2})\\s*'+c));
-        if(m){var v=parseFloat(m[1]);if(v>0){aspLive[c]=v;render();}}
+        if(m){var v=parseFloat(m[1]);if(v>0){aspLive[c]=v;render();lastXrOk=Date.now();freshXrRender();}}
       }).catch(function(){});
     });
   }
   }
   xrLoad();
   setInterval(xrLoad,60000);
+  setInterval(freshXrRender,30000);
 })();
 </script>
 <script>
@@ -1262,11 +1226,14 @@ calc();
   function show(id){
     btns.forEach(function(b){var on=b.getAttribute('data-pane')===id;b.classList.toggle('active',on);b.setAttribute('aria-selected',on?'true':'false');});
     Object.keys(panes).forEach(function(k){if(panes[k])panes[k].hidden=(k!==id);});
+    var hs=document.getElementById('heroSec');
+    if(hs)hs.hidden=(id!=='pane-home');
     if(id==='pane-chart'){var act=document.querySelector('.chart-tabs button[aria-pressed="true"]');if(act)setTimeout(function(){act.click();},30);}
   }
   btns.forEach(function(b){b.addEventListener('click',function(){show(b.getAttribute('data-pane'));var tb=document.getElementById('tabbar');if(tb)tb.scrollIntoView({block:'start'});});});
-  var AM={'#rates':'pane-rates','#silver':'pane-rates','#weights':'pane-rates','#spotlight':'pane-rates','#chart':'pane-chart','#converter':'pane-converter','#xfer':'pane-converter','#sendmoney':'pane-converter','#compare':'pane-compare','#calculator':'pane-calc'};
+  var AM={'#':'pane-home','#rates':'pane-rates','#silver':'pane-rates','#weights':'pane-rates','#spotlight':'pane-rates','#chart':'pane-chart','#converter':'pane-converter','#xfer':'pane-converter','#sendmoney':'pane-converter','#compare':'pane-compare','#calculator':'pane-calc'};
   function jump(hash){
+    if(hash==='#'){show('pane-home');window.scrollTo(0,0);return true;}
     var p=AM[hash];if(!p)return false;
     if(panes[p]&&panes[p].hidden)show(p);
     var t=document.querySelector(hash);
@@ -1280,6 +1247,48 @@ calc();
     if(AM[hash]){e.preventDefault();jump(hash);if(history.replaceState)history.replaceState(null,'',hash);}
   });
   if(location.hash&&AM[location.hash])jump(location.hash);
+})();
+</script>
+
+<div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Photo viewer">
+<button type="button" class="lb-close" id="lbClose" aria-label="Close photo">&times;</button>
+<figure class="lb-stage"><img id="lbImg" alt=""><figcaption id="lbCap"></figcaption></figure>
+</div>
+<script>
+/* ---------- photo lightbox for the picture cards ---------- */
+(function(){
+  var lb=document.getElementById('lightbox'),img=document.getElementById('lbImg'),
+      cap=document.getElementById('lbCap'),closeBtn=document.getElementById('lbClose');
+  if(!lb||!img||!closeBtn)return;
+  var lastFocus=null;
+  function open(fig){
+    var im=fig.querySelector('img');if(!im)return;
+    var st=fig.querySelector('figcaption strong');
+    img.src=im.getAttribute('src');
+    img.alt=im.getAttribute('alt')||'';
+    cap.textContent=st?st.textContent:'';
+    lastFocus=document.activeElement;
+    lb.hidden=false;
+    document.body.style.overflow='hidden';
+    closeBtn.focus();
+  }
+  function close(){
+    lb.hidden=true;
+    img.removeAttribute('src');
+    document.body.style.overflow='';
+    if(lastFocus&&lastFocus.focus)lastFocus.focus();
+  }
+  document.querySelectorAll('.jewel figure').forEach(function(fig){
+    var st=fig.querySelector('figcaption strong');
+    fig.setAttribute('tabindex','0');
+    fig.setAttribute('role','button');
+    fig.setAttribute('aria-label','View photo: '+(st?st.textContent:'jewellery photo'));
+    fig.addEventListener('click',function(){open(fig);});
+    fig.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();open(fig);}});
+  });
+  closeBtn.addEventListener('click',close);
+  lb.addEventListener('click',function(e){if(e.target===lb)close();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!lb.hidden)close();});
 })();
 </script>
 </body>
