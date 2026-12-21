@@ -30,9 +30,10 @@
  *   3. TRANSFER RATES — refreshes the `XRATES` block used by the
  *      "Send Money Home — Compare Today's Rates" section:
  *        - mid-market AED rates for INR/PKR/PHP/LKR from open.er-api.com
- *        - Aspora's published rates from aspora.com's public live-rates
- *          pages (INR and PHP — the only corridors Aspora publishes)
  *        - Wise's published rates from wise.com's public converter pages
+ *      (Aspora was removed as a rate source on 21 Dec 2026 at the owner's
+ *      instruction — this robot no longer fetches or bakes Aspora figures,
+ *      and any legacy `aspora` key in the XRATES block is deleted.)
  *      Botim and Remitly publish no public web rate (app-only), so the page
  *      shows no number for them — nothing is ever invented here: if a
  *      provider fetch fails, the previous checked value is kept.
@@ -256,7 +257,8 @@ async function main() {
   if (!xrM) fail('XRATES block not found in index.html — refusing to guess.');
   let xr;
   try { xr = JSON.parse(xrM[1]); } catch (e) { fail('existing XRATES block is not valid JSON.'); }
-  xr.mid = xr.mid || {}; xr.aspora = xr.aspora || {}; xr.wise = xr.wise || {};
+  xr.mid = xr.mid || {}; xr.wise = xr.wise || {};
+  delete xr.aspora; /* legacy key from the removed Aspora source — never re-bake it */
   let xrChanged = false;
 
   try {
@@ -267,15 +269,6 @@ async function main() {
       }
     }
   } catch (e) { console.error('WARN: mid-market fetch failed, keeping previous values.'); }
-
-  for (const c of ['INR', 'PHP']) {
-    try {
-      const page = await fetchText('https://www.aspora.com/live-currency-rates/aed-to-' + c.toLowerCase());
-      const m = page.match(new RegExp('1 AED</span>[\\s\\S]{0,800}?(\\d+\\.\\d{2})\\s*' + c));
-      if (m) { const v = parseFloat(m[1]); if (v > 0) { xr.aspora[c] = v; xrChanged = true; } }
-      else console.error('WARN: Aspora ' + c + ' rate not found on page, keeping previous value.');
-    } catch (e) { console.error('WARN: Aspora ' + c + ' fetch failed, keeping previous value.'); }
-  }
 
   for (const c of ['INR', 'PKR', 'PHP', 'LKR']) {
     try {
