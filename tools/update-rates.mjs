@@ -224,13 +224,15 @@ async function main() {
     out = out.replace(re, to);
   };
   rep(/var SNAP=\{[^}]*\};/, newSnap, 'SNAP block');
-  rep(/window\.GR_LABEL='today, \d{1,2} [A-Z][a-z]{2} \d{4}';/, `window.GR_LABEL='today, ${D.short}';`, 'GR_LABEL');
+  rep(/window\.GR_LABEL='today, \d{1,2} [A-Z][a-z]{2} \d{4}';(window\.GR_TS=\d+;)?/, `window.GR_LABEL='today, ${D.short}';window.GR_TS=${Date.now()};`, 'GR_LABEL + GR_TS');
   rep(/<title>[\s\S]*?<\/title>/, `<title>Dubai Gold Rate Today \u2014 22K AED ${f2(k22)}, 24K AED ${f2(k24)} per Gram (${D.short})</title>`, 'title');
   rep(/<meta name="description" content="[^"]*">/,
     `<meta name="description" content="Dubai gold rate today, ${D.long}: 24K AED ${f2(k24)}/g, 22K AED ${f2(k22)}/g, 21K AED ${f2(k21)}/g, 18K AED ${f2(k18)}/g. Silver AED ${f2(sv)}/g. Compare the gold rate in 158 countries with Dubai, plus a making-charge calculator and currency converter.">`, 'meta description');
   rep(/<meta property="og:title" content="[^"]*">/,
     `<meta property="og:title" content="Dubai Gold Rate Today \u2014 22K AED ${f2(k22)}/g">`, 'og:title');
-  rep(/snapshot of \d{1,2} \w+ \d{4}/, 'snapshot of ' + D.long, 'rateNote date');
+  /* The hero rateNote paragraph was removed by the owner, so this
+     replacement is OPTIONAL: applied only if the text ever returns. */
+  if (/snapshot of \d{1,2} \w+ \d{4}/.test(out)) out = out.replace(/snapshot of \d{1,2} \w+ \d{4}/, 'snapshot of ' + D.long);
   rep(/(<span id="pillDate">)[^<]*<\/span>/, '$1' + D.full + '</span>', 'pillDate');
   rep(/(<span id="lpUpdated">)Updated:[^<]*<\/span>/, '$1Updated: ' + D.short + (src.startsWith('Dubai') ? ' \u00B7 Dubai board rate (DJG)</span>' : ' \u00B7 Snapshot rate, Dubai</span>'), 'lpUpdated');
   /* The page's FAQ section (and its FAQPage JSON-LD) was removed by the
