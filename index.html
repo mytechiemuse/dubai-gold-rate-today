@@ -15,7 +15,7 @@
 <title>Dubai Gold Rate Today — 22K AED 409.50, 24K AED 442.25 per Gram (21 Dec 2026)</title>
 <link rel="canonical" href="https://mytechiemuse.github.io/dubai-gold-rate-today/">
 <meta property="og:url" content="https://mytechiemuse.github.io/dubai-gold-rate-today/">
-<meta name="description" content="Dubai gold rate today, 21 December 2026: 24K AED 442.25/g, 22K AED 409.50/g, 21K AED 392.50/g, 18K AED 336.50/g. Silver AED 5.06/g. Compare the gold rate in 158 countries with Dubai, plus a making-charge calculator and currency converter.">
+<meta name="description" content="Dubai gold rate today, 21 December 2026: 24K AED 442.25/g, 22K AED 409.50/g, 21K AED 392.50/g, 18K AED 336.50/g. Silver AED 5.05/g. Compare the gold rate in 158 countries with Dubai, plus a making-charge calculator and currency converter.">
 <meta name="keywords" content="Dubai gold rate today, gold price Dubai, 22K gold rate Dubai, 24K gold price UAE, gold rate per gram Dubai, silver rate Dubai today, Dubai Jewellery Group gold rate, gold rate India vs Dubai, Pakistan gold rate, Sri Lanka gold rate, Dubai vs India gold price comparison">
 <meta property="og:title" content="Dubai Gold Rate Today — 22K AED 409.50/g">
 <meta property="og:description" content="Today's Dubai gold rates for 24K, 22K, 21K & 18K in AED per gram, plus silver rate, gold rates for 158 countries compared with Dubai, and a making-charge calculator.">
@@ -50,7 +50,7 @@ body{
 
 /* ---------- top bar: logo · pill nav · language ---------- */
 .topbar{
-  position:sticky;top:0;z-index:60;
+  position:relative;
   display:flex;align-items:center;justify-content:space-between;gap:16px;
   padding:12px 4px;background:rgba(11,7,4,.88);
   backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
@@ -58,7 +58,7 @@ body{
 }
 .brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);flex:none}
 .brand svg{flex:none;display:block;filter:drop-shadow(0 3px 8px rgba(0,0,0,.5))}
-.brand .bname{font-family:var(--serif);font-weight:800;font-size:clamp(20px,2.6vw,26px);line-height:1.05;color:var(--gold2)}
+.brand .bname{font-family:var(--serif);font-weight:800;font-size:clamp(23px,3vw,30px);line-height:1.05;color:var(--gold2)}
 .brand .bname span{color:var(--ink)}
 .brand .btag{display:block;font-family:var(--sans);font-weight:800;font-size:9px;letter-spacing:.34em;color:var(--mut);margin-top:4px}
 .mainnav{
@@ -433,9 +433,9 @@ html{scrollbar-color:var(--deep) #0d0803}
 .tabpane[hidden]{display:none!important}
 .tabpane:not([hidden]){animation:paneIn .45s cubic-bezier(.22,.8,.3,1) both}
 @keyframes paneIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-/* the full hero belongs to the Home tab only; other tabs get the slim topbar + this sticky tab bar */
+/* the full hero belongs to the Home tab only; the topbar + tab bar travel together in the sticky .headstick wrapper at the very top */
 #heroSec[hidden]{display:none!important}
-.tabbar{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 4px;scroll-margin-top:84px;position:sticky;top:10px;z-index:60;background:linear-gradient(180deg,rgba(38,27,14,.92),rgba(18,12,6,.94));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:8px;border:1px solid var(--line);border-radius:8px;box-shadow:inset 0 1px 0 rgba(247,231,187,.13),0 12px 30px rgba(0,0,0,.45)}
+.tabbar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 12px;background:linear-gradient(180deg,rgba(38,27,14,.92),rgba(18,12,6,.94));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:8px;border:1px solid var(--line);border-radius:8px;box-shadow:inset 0 1px 0 rgba(247,231,187,.13),0 12px 30px rgba(0,0,0,.45)}
 .tabbtn{font:700 14px Manrope,sans-serif;padding:10px 18px;border-radius:6px;border:1px solid rgba(207,161,79,.35);background:linear-gradient(180deg,rgba(46,33,16,.85),rgba(22,15,7,.9));color:var(--mut);cursor:pointer;transition:all .18s}
 .tabbtn:hover{border-color:rgba(236,201,135,.7);color:var(--gold3);transform:translateY(-1px)}
 .tabbtn.active{background:linear-gradient(180deg,var(--gold3),var(--gold2) 55%,var(--gold));color:#241806;border-color:var(--gold2);box-shadow:0 6px 16px rgba(0,0,0,.4),inset 0 1px 0 #fff}
@@ -447,16 +447,16 @@ html{scrollbar-color:var(--deep) #0d0803}
 .jewel figure:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .jewel figure img{transition:transform 1.4s cubic-bezier(.22,.8,.3,1)}
 .jewel figure:hover img{transform:scale(1.045)}
-/* photo lightbox: slow Ken Burns zoom + gentle 3D tilt */
+/* photo lightbox: turntable-style 3D product showcase — slow continuous rotateY sway + gentle zoom */
 .lightbox{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;background:rgba(10,6,2,.92);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:22px;perspective:1200px}
 .lightbox[hidden]{display:none!important}
-.lb-stage{margin:0;max-width:min(1060px,94vw);text-align:center;animation:lbtilt 11s ease-in-out infinite alternate}
-.lb-stage img{display:block;max-width:100%;max-height:78vh;margin:0 auto;border-radius:8px;border:1px solid rgba(236,201,135,.45);box-shadow:0 34px 80px rgba(0,0,0,.65);animation:lbkenburns 16s ease-in-out infinite alternate}
+.lb-stage{margin:0;max-width:min(1060px,94vw);text-align:center;transform-style:preserve-3d;animation:lbturn 10s ease-in-out infinite}
+.lb-stage img{display:block;max-width:100%;max-height:78vh;margin:0 auto;border-radius:8px;border:1px solid rgba(236,201,135,.45);box-shadow:0 34px 80px rgba(0,0,0,.65);animation:lbkenburns 20s ease-in-out infinite alternate}
 .lb-stage figcaption{margin-top:16px;font-family:var(--serif);font-weight:700;font-size:clamp(19px,3vw,27px);color:#fff6d8;text-shadow:0 3px 16px rgba(0,0,0,.8)}
 .lb-close{position:absolute;top:16px;right:18px;width:46px;height:46px;border-radius:50%;border:1px solid rgba(236,201,135,.55);background:rgba(23,16,10,.88);color:#ffe9a8;font-size:26px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:2}
 .lb-close:hover{background:rgba(60,42,10,.96)}
-@keyframes lbkenburns{from{transform:scale(1) translate(0,0)}to{transform:scale(1.13) translate(-1.2%,1%)}}
-@keyframes lbtilt{from{transform:rotateX(1.6deg) rotateY(-2.2deg)}to{transform:rotateX(-1.6deg) rotateY(2.2deg)}}
+@keyframes lbkenburns{from{transform:scale(1) translate(0,0);box-shadow:38px 34px 80px rgba(0,0,0,.65)}to{transform:scale(1.13) translate(-1.2%,1%);box-shadow:-38px 34px 80px rgba(0,0,0,.65)}}
+@keyframes lbturn{0%{transform:perspective(1200px) rotateY(-19deg) rotateX(2.5deg) scale(.985)}50%{transform:perspective(1200px) rotateY(0deg) rotateX(1deg) scale(1.02)}100%{transform:perspective(1200px) rotateY(19deg) rotateX(2.5deg) scale(.985)}}
 @media(prefers-reduced-motion:reduce){.lb-stage,.lb-stage img{animation:none}.jewel figure{transition:none}}
 .fresh{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:6px 13px;border-radius:6px;background:linear-gradient(180deg,rgba(46,33,16,.88),rgba(22,15,7,.92));border:1px solid rgba(207,161,79,.38);font:600 13px Manrope,sans-serif;color:var(--gold2);box-shadow:inset 0 1px 0 rgba(247,231,187,.14)}
 .fresh-dot{width:9px;height:9px;border-radius:50%;background:#b3a06b;flex:none}
@@ -483,15 +483,24 @@ footer .advertise strong{color:var(--gold2)}
 /* 3D tilt (JS-driven, fine pointers only) */
 .tilt{transform-style:preserve-3d;will-change:transform}
 @media(prefers-reduced-motion:reduce){.tabpane:not([hidden]){animation:none}.rv{opacity:1;transform:none;transition:none}.jewel figure img{transition:none}}
+/* ===== layout polish round: sticky head wrapper, anchor offset, footer source line, mobile head ===== */
+.headstick{position:sticky;top:0;z-index:80}
+.wrap [id]{scroll-margin-top:158px}
+#tabbar{scroll-margin-top:0}
+.src-line{margin:16px 0 0;font-size:11.5px;line-height:1.6;color:var(--mut);opacity:.72;font-weight:600}
+.src-line a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+@media(max-width:760px){h1{font-size:clamp(33px,9.2vw,40px)}.tabbtn{padding:9px 13px;font-size:13px}.wrap [id]{scroll-margin-top:200px}#tabbar{scroll-margin-top:0}}
+@media(max-width:560px){.brand .bname{font-size:21px}.brand .btag{letter-spacing:.2em;font-size:8px}.top-actions{gap:6px}.top-actions .ta-btn{padding:8px 10px;font-size:12px}}
 </style>
 </head>
 <body>
 <div class="wrap">
 
+<div class="headstick">
 <header class="topbar">
 <a class="brand" href="#" aria-label="Dubai Gold Rate Today — home">
 <svg width="44" height="38" viewBox="0 0 46 40" fill="none" aria-hidden="true"><path d="M10 4h26l7 11L23 37 3 15 10 4Z" stroke="#ecc987" stroke-width="2" stroke-linejoin="round"/><path d="M3 15h40M23 37 15.5 15 23 4l7.5 11L23 37ZM10 4l5.5 11M36 4l-5.5 11" stroke="#cfa14f" stroke-width="1.4" stroke-linejoin="round" opacity=".7"/></svg>
-<span><span class="bname">Dubai <span>Gold Rate</span></span><span class="btag">PURE RATE · EVERY DAY</span></span>
+<span><span class="bname">Dubai <span>Gold Rate</span> Today</span><span class="btag">PURE RATE · EVERY DAY</span></span>
 </a>
 
 <div class="top-actions">
@@ -500,6 +509,15 @@ footer .advertise strong{color:var(--gold2)}
 <a class="ta-btn ta-gold" href="#advertiseSlot">Advertise</a>
 </div>
 </header>
+<nav class="tabbar" id="tabbar" aria-label="Page sections">
+<button type="button" class="tabbtn active" data-pane="pane-home" aria-selected="true">Home</button>
+<button type="button" class="tabbtn" data-pane="pane-rates" aria-selected="false">Gold Rates</button>
+<button type="button" class="tabbtn" data-pane="pane-chart" aria-selected="false">Price Chart</button>
+<button type="button" class="tabbtn" data-pane="pane-converter" aria-selected="false">Converter &amp; Send Money</button>
+<button type="button" class="tabbtn" data-pane="pane-compare" aria-selected="false">Compare Countries</button>
+<button type="button" class="tabbtn" data-pane="pane-calc" aria-selected="false">Jewellery Calculator</button>
+</nav>
+</div>
 
 <div class="ticker" aria-hidden="true">
   <div class="ticker-track" id="tickerTrack"></div>
@@ -519,7 +537,7 @@ footer .advertise strong{color:var(--gold2)}
 <div class="hero-grid">
 <div class="hero-copy">
 <span class="livepill"><span class="dot"></span>Gold Rate Updates · <span id="pillDate">Monday, 21 December 2026</span></span>
-<h1><span class="l1">Dubai Gold…</span><span class="l2">Rate Today, Done Right</span></h1>
+<h1><span class="l1">Dubai Gold Rate</span><span class="l2">Today, Done Right</span></h1>
 <p class="tagline">Track today's Dubai gold rates for every karat, compare them with your own country, and walk into the Gold Souk knowing your price.</p>
 <div class="price-plate">
   <div class="big"><span class="k">22K</span><span class="v" data-live="k22" data-fmt="aed">AED 409.50</span><span class="u">/ gram</span></div>
@@ -628,15 +646,6 @@ footer .advertise strong{color:var(--gold2)}
 </div>
 <svg class="hero-wave" viewBox="0 0 1280 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0 18 C 160 4, 320 30, 480 16 S 800 2, 960 16 S 1200 28, 1280 12 L1280 30 L0 30 Z" fill="rgba(207,161,79,.14)"/><path d="M0 18 C 160 4, 320 30, 480 16 S 800 2, 960 16 S 1200 28, 1280 12" fill="none" stroke="rgba(236,201,135,.4)" stroke-width="1.6"/></svg>
 </section>
-
-<nav class="tabbar" id="tabbar" aria-label="Page sections">
-<button type="button" class="tabbtn active" data-pane="pane-home" aria-selected="true">Home</button>
-<button type="button" class="tabbtn" data-pane="pane-rates" aria-selected="false">Gold Rates</button>
-<button type="button" class="tabbtn" data-pane="pane-chart" aria-selected="false">Price Chart</button>
-<button type="button" class="tabbtn" data-pane="pane-converter" aria-selected="false">Converter &amp; Send Money</button>
-<button type="button" class="tabbtn" data-pane="pane-compare" aria-selected="false">Compare Countries</button>
-<button type="button" class="tabbtn" data-pane="pane-calc" aria-selected="false">Jewellery Calculator</button>
-</nav>
 
 <div class="tabpane" id="pane-rates" hidden>
 <div class="divider" aria-hidden="true"><span>◆</span></div>
@@ -939,11 +948,10 @@ footer .advertise strong{color:var(--gold2)}
 <button type="button" class="ta-btn js-subscribe">Sign in for daily rates</button>
 </div>
 </div>
-<span id="footRate">Dubai board rate (DJG) — refreshed automatically several times a day.</span><br>
-Sources: <a href="https://meltvalue.com/ae/gold-price">meltvalue.com</a> · <a href="https://www.goldpricesindia.com/cities/kochi/">goldpricesindia.com</a> · <a href="https://khabr.pk/en/gold-price">khabr.pk</a> · <a href="https://apps.findit.lk/Gold-Price-Today-Sri-Lanka">findit.lk</a> · <a href="https://goldrateshub.com/">goldrateshub.com</a><br>
 Indicative only — confirm the live rate with the jeweller before buying.<br>
 © 2026 Dubai Gold Rate Today. All rights reserved. · <a href="#privacy">Privacy Policy</a>
 <div class="advertise" id="advertiseSlot"><strong>Advertise with us</strong> — for advertising on this website, contact: <a href="mailto:dubaigoldratetoday@gmail.com">dubaigoldratetoday@gmail.com</a></div>
+<p class="src-line">Gold rates: Dubai Jewellery Group board · <a href="https://dubaicityofgold.com">dubaicityofgold.com</a> · Compare sources: <a href="https://meltvalue.com/ae/gold-price">meltvalue.com</a> · <a href="https://www.goldpricesindia.com/cities/kochi/">goldpricesindia.com</a> · <a href="https://khabr.pk/en/gold-price">khabr.pk</a> · <a href="https://apps.findit.lk/Gold-Price-Today-Sri-Lanka">findit.lk</a> · <a href="https://goldrateshub.com/">goldrateshub.com</a></p>
 </footer>
 
 <details id="privacy" style="max-width:920px;margin:24px auto;padding:0 16px;font-size:14px;line-height:1.65;text-align:left;">
@@ -966,7 +974,7 @@ Indicative only — confirm the live rate with the jeweller before buying.<br>
   var items=[
     '24K GOLD <b>AED 442.25</b> / g','22K GOLD <b>AED 409.50</b> / g',
     '21K GOLD <b>AED 392.50</b> / g','18K GOLD <b>AED 336.50</b> / g','14K GOLD <b>AED 262.50</b> / g',
-    'SILVER 999 <b>AED 5.07</b> / g','INDIA 22K <b>₹11,569</b> / g','PAKISTAN 22K <b>Rs 31,648</b> / g','SRI LANKA 22K <b>Rs 36,786</b> / g','DUBAI · ABU DHABI · SHARJAH — SAME RATE'
+    'SILVER 999 <b>AED 5.07</b> / g','INDIA 22K <b>₹11,560</b> / g','PAKISTAN 22K <b>Rs 31,648</b> / g','SRI LANKA 22K <b>Rs 36,786</b> / g','DUBAI · ABU DHABI · SHARJAH — SAME RATE'
   ];
   var half=items.map(function(t){return '<span>'+t+' &nbsp;<i>◆</i></span>';}).join('');
   document.getElementById('tickerTrack').innerHTML=half+half;
@@ -1093,7 +1101,7 @@ calc();
 /* ---------- compare with your country (search only) ---------- */
 (function(){
   var SPECIAL=[
-    {name:'India',sym:'\u20B9',r24:12621,r22:11569,fx:25.2104,note:'Kochi jeweller board rate (GoldPricesIndia) \u00B7 incl. duty & GST \u00B7 21 Dec 2026'},
+    {name:'India',sym:'\u20B9',r24:12611,r22:11560,fx:25.2104,note:'Kochi jeweller board rate (GoldPricesIndia) \u00B7 incl. duty & GST \u00B7 21 Dec 2026'},
     {name:'Pakistan',sym:'Rs ',r24:34526,r22:31648,fx:75.3374,note:'Karachi Sarafa board rate (indicative)'},
     {name:'Sri Lanka',sym:'Rs ',r24:40159,r22:36786,fx:90.7185,note:'Indicative local market rate'}
   ];
@@ -1270,7 +1278,7 @@ calc();
    SNAP.spot24/spot22 are kept solely as the compare section's world-spot
    reference values.) */
 (function(){
-  var SNAP={k24:442.25,k22:409.50,k21:392.50,k18:336.50,k14:262.50,sv:5.06,sv925:4.68,spot24:430.54,spot22:398.66};
+  var SNAP={k24:442.25,k22:409.50,k21:392.50,k18:336.50,k14:262.50,sv:5.05,sv925:4.67,spot24:430.49,spot22:398.61};
   window.GR={live:false,k24:SNAP.k24,k22:SNAP.k22,k21:SNAP.k21,k18:SNAP.k18,k14:SNAP.k14,sv:SNAP.sv,sv925:SNAP.sv925,spot24:SNAP.spot24,spot22:SNAP.spot22,factor:1};
   window.GR_LABEL='today, 21 Dec 2026';
   function f2(n){return n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
@@ -1300,7 +1308,7 @@ calc();
     if(act)act.click();
     var tt=document.getElementById('tickerTrack');
     if(tt){var f=G.factor;
-      var items=['24K GOLD <b>AED '+f2(G.k24)+'</b> / g','22K GOLD <b>AED '+f2(G.k22)+'</b> / g','21K GOLD <b>AED '+f2(G.k21)+'</b> / g','18K GOLD <b>AED '+f2(G.k18)+'</b> / g','14K GOLD <b>AED '+f2(G.k14)+'</b> / g','SILVER 999 <b>AED '+f2(G.sv)+'</b> / g','INDIA 22K <b>\u20B9'+Math.round(11569*f).toLocaleString('en-US')+'</b> / g','PAKISTAN 22K <b>Rs '+Math.round(31648*f).toLocaleString('en-US')+'</b> / g','SRI LANKA 22K <b>Rs '+Math.round(36786*f).toLocaleString('en-US')+'</b> / g','DUBAI \u00B7 ABU DHABI \u00B7 SHARJAH \u2014 SAME RATE'];
+      var items=['24K GOLD <b>AED '+f2(G.k24)+'</b> / g','22K GOLD <b>AED '+f2(G.k22)+'</b> / g','21K GOLD <b>AED '+f2(G.k21)+'</b> / g','18K GOLD <b>AED '+f2(G.k18)+'</b> / g','14K GOLD <b>AED '+f2(G.k14)+'</b> / g','SILVER 999 <b>AED '+f2(G.sv)+'</b> / g','INDIA 22K <b>\u20B9'+Math.round(11560*f).toLocaleString('en-US')+'</b> / g','PAKISTAN 22K <b>Rs '+Math.round(31648*f).toLocaleString('en-US')+'</b> / g','SRI LANKA 22K <b>Rs '+Math.round(36786*f).toLocaleString('en-US')+'</b> / g','DUBAI \u00B7 ABU DHABI \u00B7 SHARJAH \u2014 SAME RATE'];
       var half=items.map(function(t){return '<span>'+t+' &nbsp;<i>\u25C6</i></span>';}).join('');
       tt.innerHTML=half+half;}
     if(window.__cmpRefresh)window.__cmpRefresh();
