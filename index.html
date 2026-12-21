@@ -657,6 +657,7 @@ footer .advertise strong{color:var(--gold2)}
 <li><span class="gs-k">100 grams</span><span class="gs-v" data-svmult="100">AED 505.00</span></li>
 <li><span class="gs-k">1 kilogram</span><span class="gs-v" data-svmult="1000">AED 5,050.00</span></li>
 </ul>
+<p class="gs-others"><span class="gs-o"><span class="gs-ok">925 Sterling</span><span class="gs-ov" data-live="sv925" data-fmt="aed">AED 4.67</span><span class="gs-ou">/ gram</span></span></p>
 <p class="gs-note">Silver follows the international spot price &mdash; there is no fixed Dubai retail silver board.</p>
 </div>
 </section>
@@ -1091,7 +1092,7 @@ footer .advertise strong{color:var(--gold2)}
 (function(){
   var items=[
     '24K GOLD <b>AED 439.25</b> / g','22K GOLD <b>AED 406.75</b> / g','SILVER 999 <b>AED 5.04</b> / g',
-    'INDIA 22K <b>₹11,563</b> / g','PAKISTAN 22K <b>Rs 31,648</b> / g','SRI LANKA 22K <b>Rs 36,786</b> / g'
+    'INDIA 22K <b>₹11,540</b> / g','PAKISTAN 22K <b>Rs 31,648</b> / g','SRI LANKA 22K <b>Rs 36,786</b> / g'
   ];
   var half=items.map(function(t){return '<span>'+t+' &nbsp;<i>◆</i></span>';}).join('');
   document.getElementById('tickerTrack').innerHTML=half+half;
@@ -1218,7 +1219,7 @@ calc();
 /* ---------- compare with your country (search only) ---------- */
 (function(){
   var SPECIAL=[
-    {name:'India',sym:'\u20B9',r24:12615,r22:11563,fx:25.2104,note:'Kochi jeweller board rate (GoldPricesIndia) \u00B7 incl. duty & GST \u00B7 21 Dec 2026'},
+    {name:'India',sym:'\u20B9',r24:12589,r22:11540,fx:25.2104,note:'Kochi jeweller board rate (GoldPricesIndia) \u00B7 incl. duty & GST \u00B7 21 Dec 2026'},
     {name:'Pakistan',sym:'Rs ',r24:34526,r22:31648,fx:75.3374,note:'Karachi Sarafa board rate (indicative)'},
     {name:'Sri Lanka',sym:'Rs ',r24:40159,r22:36786,fx:90.7185,note:'Indicative local market rate'}
   ];
@@ -1417,9 +1418,9 @@ calc();
    SNAP.spot24/spot22 are kept solely as the compare section's world-spot
    reference values.) */
 (function(){
-  var SNAP={k24:439.25,k22:406.75,k21:390.00,k18:334.25,k14:260.75,sv:5.05,sv925:4.67,spot24:430.26,spot22:398.43};
+  var SNAP={k24:439.25,k22:406.75,k21:390.00,k18:334.25,k14:260.75,sv:5.05,sv925:4.67,spot24:430.05,spot22:398.23};
   window.GR={live:false,k24:SNAP.k24,k22:SNAP.k22,k21:SNAP.k21,k18:SNAP.k18,k14:SNAP.k14,sv:SNAP.sv,sv925:SNAP.sv925,spot24:SNAP.spot24,spot22:SNAP.spot22,factor:1};
-  window.GR_LABEL='today, 21 Dec 2026';window.GR_TS=1797853314942;
+  window.GR_LABEL='today, 21 Dec 2026';window.GR_TS=1797854658784;
   function f2(n){return n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
   function f0(n){return n.toLocaleString('en-US',{maximumFractionDigits:0});}
   function setLive(key,v){
@@ -1448,7 +1449,7 @@ calc();
     if(act)act.click();
     var tt=document.getElementById('tickerTrack');
     if(tt){var f=G.factor;
-      var items=['24K GOLD <b>AED '+f2(G.k24)+'</b> / g','22K GOLD <b>AED '+f2(G.k22)+'</b> / g','SILVER 999 <b>AED '+f2(G.sv)+'</b> / g','INDIA 22K <b>\u20B9'+Math.round(11563*f).toLocaleString('en-US')+'</b> / g','PAKISTAN 22K <b>Rs '+Math.round(31648*f).toLocaleString('en-US')+'</b> / g','SRI LANKA 22K <b>Rs '+Math.round(36786*f).toLocaleString('en-US')+'</b> / g'];
+      var items=['24K GOLD <b>AED '+f2(G.k24)+'</b> / g','22K GOLD <b>AED '+f2(G.k22)+'</b> / g','SILVER 999 <b>AED '+f2(G.sv)+'</b> / g','INDIA 22K <b>\u20B9'+Math.round(11540*f).toLocaleString('en-US')+'</b> / g','PAKISTAN 22K <b>Rs '+Math.round(31648*f).toLocaleString('en-US')+'</b> / g','SRI LANKA 22K <b>Rs '+Math.round(36786*f).toLocaleString('en-US')+'</b> / g'];
       var half=items.map(function(t){return '<span>'+t+' &nbsp;<i>\u25C6</i></span>';}).join('');
       tt.innerHTML=half+half;}
     document.querySelectorAll('[data-svmult]').forEach(function(e){e.textContent='AED '+f2(G.sv*parseFloat(e.getAttribute('data-svmult')));});
@@ -1486,7 +1487,7 @@ calc();
    21 Dec 2026 at the owner's instruction — its published figures were
    not trusted; no Aspora rate appears anywhere on this page.) */
 (function(){
-  var XRATES=/*XRATES-BEGIN*/{"date":"21 Dec 2026","mid":{"INR":25.2104,"PKR":75.3438,"PHP":17.4685,"LKR":90.6716},"wise":{"INR":25.15,"PKR":75.26,"PHP":17.51,"LKR":90.74}}/*XRATES-END*/;
+  var XRATES=/*XRATES-BEGIN*/{"date":"21 Dec 2026","mid":{"INR":25.2104,"PKR":75.3438,"PHP":17.4685,"LKR":90.6716},"wise":{"INR":25.15,"PKR":75.26,"PHP":17.48,"LKR":90.74}}/*XRATES-END*/;
   var SYM={INR:'\u20B9',PKR:'Rs ',PHP:'\u20B1',LKR:'Rs '};
   var RC={INR:'india',PKR:'pakistan',PHP:'philippines',LKR:'sri-lanka'};
   var cur='INR',midLive=null;
@@ -2102,6 +2103,11 @@ h2,h3,.hb-val,.card .p,.silver .p,.cv-out .val,.result .tot b,.hr-v,.jewel figca
 .gs-ok{font-family:var(--caps);font-size:12px;letter-spacing:.12em;color:var(--gold2)}
 .gs-ov{font-weight:700;font-size:15.5px;color:#fdf6df;white-space:nowrap}
 .gs-note{margin:12px 0 4px;padding-top:12px;border-top:1px solid rgba(205,216,228,.14);font-size:13.5px;line-height:1.55;color:#b9c4d1}
+.gs-ou{font-size:12.5px;color:var(--mut)}
+.gs-silver .gs-others{border-top-color:rgba(205,216,228,.14)}
+.gs-silver .gs-ok{color:#cfd9e4}
+.gs-silver .gs-ov{color:#eef3f8}
+.gs-silver .gs-ou{color:#aeb9c6}
 @media (max-width:820px){.gs-split{grid-template-columns:1fr}}
 @media (max-width:480px){.gs-panel{padding:16px 16px 12px}.gs-val{font-size:clamp(32px,10.5vw,40px)}}
 
