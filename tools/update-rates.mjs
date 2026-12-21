@@ -27,16 +27,22 @@
  *      sanity failure keeps the previous baked India values — nothing is
  *      ever invented. The two ticker mentions of the India 22K rate are
  *      kept in step with the same value.
- *   3. TRANSFER RATES — refreshes the `XRATES` block used by the
- *      "Send Money Home — Compare Today's Rates" section:
- *        - mid-market AED rates for INR/PKR/PHP/LKR from open.er-api.com
- *        - Wise's published rates from wise.com's public converter pages
- *      (Aspora was removed as a rate source on 21 Dec 2026 at the owner's
- *      instruction — this robot no longer fetches or bakes Aspora figures,
- *      and any legacy `aspora` key in the XRATES block is deleted.)
- *      Botim and Remitly publish no public web rate (app-only), so the page
- *      shows no number for them — nothing is ever invented here: if a
- *      provider fetch fails, the previous checked value is kept.
+ *   3. MID-MARKET FX — refreshes the `XRATES.mid` rates (open.er-api.com)
+ *      used by the hero currency strip (AED 1 in INR/PKR/PHP/LKR).
+ *      (The "Send Money Home" comparison section was removed by the owner
+ *      on 21 Dec 2026: Botim publishes no rates and the provider figures
+ *      were not trusted. This robot no longer fetches Wise pages or bakes
+ *      provider rates; any legacy `wise`/`aspora` keys in the XRATES block
+ *      are deleted. The currency converter in the visitor's browser fetches
+ *      the same mid-market source live.)
+ *   4. PRICE HISTORY — bakes the `HIST` block behind the Price Chart tab:
+ *      gold (XAU) and silver (XAG) spot prices in AED per gram for a set of
+ *      past dates (today, 1w, 2w, 3w, 1M, 2M, 3M, 4.5M, 6M, 9M, 1Y ago),
+ *      read from the DATED snapshots of the same fawazahmed0 currency
+ *      dataset this robot already uses as a spot fallback
+ *      (cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@<date>/.../xau.json,
+ *      whose `aed` field is AED per troy ounce). Fail-soft: any problem
+ *      keeps the previously baked series — nothing is ever invented.
  *
  * Safety:
  *   - On ANY hard error (no spot price at all, unparsable page, computed
@@ -252,12 +258,13 @@ async function main() {
   repOpt(/22K gold in Dubai is AED [\d.]+ per gram on \d{1,2} \w+ \d{4}\./,
     `22K gold in Dubai is AED ${f2(k22)} per gram on ${D.long}.`, 'JSON-LD FAQ 2');
 
-  /* ---- 2) transfer rates ---- */
+  /* ---- 2) mid-market FX for the hero currency strip ---- */
   const xrM = out.match(/\/\*XRATES-BEGIN\*\/([\s\S]*?)\/\*XRATES-END\*\//);
   if (!xrM) fail('XRATES block not found in index.html — refusing to guess.');
   let xr;
   try { xr = JSON.parse(xrM[1]); } catch (e) { fail('existing XRATES block is not valid JSON.'); }
-  xr.mid = xr.mid || {}; xr.wise = xr.wise || {};
+  xr.mid = xr.mid || {};
+  delete xr.wise;   /* legacy key from the removed Send Money section — never re-bake it */
   delete xr.aspora; /* legacy key from the removed Aspora source — never re-bake it */
   let xrChanged = false;
 
@@ -269,15 +276,6 @@ async function main() {
       }
     }
   } catch (e) { console.error('WARN: mid-market fetch failed, keeping previous values.'); }
-
-  for (const c of ['INR', 'PKR', 'PHP', 'LKR']) {
-    try {
-      const page = await fetchText('https://wise.com/gb/currency-converter/aed-to-' + c.toLowerCase() + '-rate');
-      const m = page.match(new RegExp('1 AED = ([\\d.]+) ' + c));
-      if (m) { const v = parseFloat(m[1]); if (v > 0) { xr.wise[c] = v; xrChanged = true; } }
-      else console.error('WARN: Wise ' + c + ' rate not found on page, keeping previous value.');
-    } catch (e) { console.error('WARN: Wise ' + c + ' fetch failed, keeping previous value.'); }
-  }
 
   if (xrChanged) xr.date = D.short;
   const newXr = '/*XRATES-BEGIN*/' + JSON.stringify(xr) + '/*XRATES-END*/';
@@ -305,10 +303,54 @@ async function main() {
     if (ind && !indM) console.error('WARN: India compare entry not found in page — skipping India update.');
   }
 
-  /* ---- 4) write only if changed ---- */
+  /* ---- 4) price history: gold & silver spot (dated fawazahmed0 snapshots) ----
+     Fail-soft by design: any problem keeps the previously baked series. */
+  let histNote = 'unchanged';
+  const histM = out.match(/\/\*HIST-BEGIN\*\/([\s\S]*?)\/\*HIST-END\*\//);
+  if (!histM) console.error('NOTE: optional pattern skipped (HIST block).');
+  else {
+    const OFFS = [0, 7, 14, 21, 30, 60, 90, 135, 180, 270, 365];
+    const dayMs = 86400000;
+    const isoOf = (t) => new Date(t).toISOString().slice(0, 10);
+    async function fetchMetal(sym, off) {
+      for (let back = 0; back < 4; back++) {
+        const d = isoOf(Date.now() - (off + back) * dayMs);
+        try {
+          const j = await fetchJSON('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@' + d + '/v1/currencies/' + sym + '.json');
+          const perOz = parseFloat(j && j[sym] && j[sym].aed);
+          if (perOz > 0) return [d, Math.round(perOz / TROY * 100) / 100];
+        } catch (e) { /* step back a day and retry */ }
+      }
+      return null;
+    }
+    const gPts = [], sPts = [];
+    for (const off of OFFS) {
+      const g = await fetchMetal('xau', off); if (g) gPts.push(g);
+      const s = await fetchMetal('xag', off); if (s) sPts.push(s);
+    }
+    const tidy = (pts) => {
+      const seen = new Set(), out2 = [];
+      for (const p of pts) { if (!seen.has(p[0])) { seen.add(p[0]); out2.push(p); } }
+      return out2.sort((a, b) => a[0] < b[0] ? -1 : 1);
+    };
+    const goldH = tidy(gPts), silverH = tidy(sPts);
+    const newestG = goldH.length ? goldH[goldH.length - 1][1] : 0;
+    const newestS = silverH.length ? silverH[silverH.length - 1][1] : 0;
+    const saneG = newestG > 0 && Math.abs(newestG - spot24) / spot24 <= 0.30;
+    const saneS = newestS > 0 && Math.abs(newestS - sv) / sv <= 0.45;
+    if (goldH.length >= 2 && silverH.length >= 2 && saneG && saneS) {
+      out = out.replace(/\/\*HIST-BEGIN\*\/[\s\S]*?\/\*HIST-END\*\//,
+        '/*HIST-BEGIN*/' + JSON.stringify({ gold: goldH, silver: silverH }) + '/*HIST-END*/');
+      histNote = `refreshed (${goldH.length} gold pts, ${silverH.length} silver pts)`;
+    } else {
+      console.error(`WARN: history fetch insufficient or insane (gold ${goldH.length} pts sane=${saneG}, silver ${silverH.length} pts sane=${saneS}) — keeping previous HIST.`);
+    }
+  }
+
+  /* ---- 5) write only if changed ---- */
   if (out === html) { console.log('No changes — index.html already up to date.'); return; }
   await writeFile(INDEX, out, 'utf8');
-  console.log(`Updated index.html: 24K AED ${f2(k24)}/g [source: ${src}], silver AED ${f2(sv)}/g, snapshot date ${D.long}; transfer rates ${xrChanged ? 'refreshed (' + xr.date + ')' : 'unchanged'}; India compare ${indiaNote}.`);
+  console.log(`Updated index.html: 24K AED ${f2(k24)}/g [source: ${src}], silver AED ${f2(sv)}/g, snapshot date ${D.long}; mid-market FX ${xrChanged ? 'refreshed (' + xr.date + ')' : 'unchanged'}; India compare ${indiaNote}; price history ${histNote}.`);
 }
 
 main().catch((e) => fail(e && e.message ? e.message : String(e)));
