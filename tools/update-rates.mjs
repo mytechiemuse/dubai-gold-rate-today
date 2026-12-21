@@ -234,7 +234,11 @@ async function main() {
      replacement is OPTIONAL: applied only if the text ever returns. */
   if (/snapshot of \d{1,2} \w+ \d{4}/.test(out)) out = out.replace(/snapshot of \d{1,2} \w+ \d{4}/, 'snapshot of ' + D.long);
   rep(/(<span id="pillDate">)[^<]*<\/span>/, '$1' + D.full + '</span>', 'pillDate');
-  rep(/(<span id="lpUpdated">)Updated:[^<]*<\/span>/, '$1Updated: ' + D.short + (src.startsWith('Dubai') ? ' \u00B7 Dubai board rate (DJG)</span>' : ' \u00B7 Snapshot rate, Dubai</span>'), 'lpUpdated');
+  /* The hero "Updated" line lived in the right-hand live panel, which the
+     hero restructure removed, so this replacement is OPTIONAL. */
+  if (/(<span id="lpUpdated">)Updated:[^<]*<[/]span>/.test(out)) {
+    out = out.replace(/(<span id="lpUpdated">)Updated:[^<]*<[/]span>/, '$1Updated: ' + D.short + (src.startsWith('Dubai') ? ' · Dubai board rate (DJG)</span>' : ' · Snapshot rate, Dubai</span>'));
+  } else console.error('NOTE: optional pattern skipped (lpUpdated).');
   /* The page's FAQ section (and its FAQPage JSON-LD) was removed by the
      owner, so these two replacements are OPTIONAL: applied only if the
      patterns are present again one day. */
