@@ -3,15 +3,21 @@
  * update-rates.mjs — Dubai Gold Rate Today website auto-updater ("the robot").
  *
  * What it does (about 4x a day from GitHub Actions, see tools/README.md):
- *   1. GOLD SNAPSHOT — fetches the live international spot price of gold and
- *      silver (api.gold-api.com; backup: the fawazahmed0 currency dataset),
- *      converts at the fixed USD/AED peg 3.6725, and recomputes the Dubai
- *      retail snapshot embedded in index.html (the `var SNAP={...}` block,
- *      the page title / meta / visible dates) using the SAME premium and
- *      karat ratios the page itself uses (derived from the original
- *      20 Dec 2026 Dubai Jewellery Group snapshot). The page's own browser
- *      code still fetches a live price for every visitor; this snapshot is
- *      the fallback for anyone whose browser cannot fetch, and it is what
+ *   1. GOLD SNAPSHOT — PRIMARY SOURCE: the official Dubai Jewellery Group
+ *      board published on dubaicityofgold.com (its homepage server-renders
+ *      the board rates 24K/22K/21K/18K/14K in plain HTML). Those exact board
+ *      values are baked into the snapshot in index.html (the `var SNAP={...}`
+ *      block, the page title / meta / visible dates), and the page's
+ *      live-estimate premium factor is recalibrated against the board
+ *      (board 24K / current spot-derived raw 24K, stored as SNAP.spot24) so
+ *      the in-browser 60-second refresh tracks the board too. FALLBACK: if
+ *      the DJG page cannot be fetched or parsed sanely, the previous method
+ *      is used — live international spot (api.gold-api.com; backup: the
+ *      fawazahmed0 currency dataset) at the fixed USD/AED peg 3.6725 with
+ *      the original premium/karat ratios. Silver always comes from spot
+ *      (the DJG board does not list silver). The page's own browser code
+ *      still fetches a live price for every visitor; this snapshot is the
+ *      fallback for anyone whose browser cannot fetch, and it is what
  *      search engines see.
  *   2. TRANSFER RATES — refreshes the `XRATES` block used by the
  *      "Send Money Home — Compare Today's Rates" section:
@@ -87,6 +93,32 @@ async function spot(sym) {
   }
 }
 
+/* DJG board: dubaicityofgold.com server-renders the official Dubai
+   Jewellery Group retail board in plain HTML, e.g.
+   <span class="djg-ratecard__karat">22K</span> ... <strong data-rate="409.50">
+   Returns {k24,k22,k21,k18,k14,updated} or null on any problem. */
+async function fetchDJG() {
+  try {
+    const h = await fetchText('https://dubaicityofgold.com/');
+    const rates = {};
+    const re = /djg-ratecard__karat">(\d+K)<\/span>[\s\S]{0,700}?<strong data-rate="([\d.]+)">/g;
+    let m;
+    while ((m = re.exec(h)) !== null) { if (!(m[1] in rates)) rates[m[1]] = parseFloat(m[2]); }
+    for (const k of ['24K', '22K', '21K', '18K', '14K']) {
+      if (!(rates[k] > 100 && rates[k] < 1000)) return null;
+    }
+    if (!(rates['24K'] > rates['22K'] && rates['22K'] > rates['21K'] &&
+          rates['21K'] > rates['18K'] && rates['18K'] > rates['14K'])) return null;
+    const ratio = (a, b) => rates[a] / rates[b];
+    if (ratio('22K', '24K') < 0.90 || ratio('22K', '24K') > 0.93) return null;
+    if (ratio('21K', '24K') < 0.87 || ratio('21K', '24K') > 0.90) return null;
+    if (ratio('18K', '24K') < 0.74 || ratio('18K', '24K') > 0.77) return null;
+    if (ratio('14K', '24K') < 0.57 || ratio('14K', '24K') > 0.61) return null;
+    const um = h.match(/djg-ratecard__updated"><i><\/i>([^<]+)</);
+    return { k24: rates['24K'], k22: rates['22K'], k21: rates['21K'], k18: rates['18K'], k14: rates['14K'], updated: um ? um[1].trim() : '' };
+  } catch (e) { return null; }
+}
+
 function dubaiDates() {
   const now = new Date();
   const fmt = (opts) => new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Dubai', ...opts }).format(now);
@@ -107,25 +139,45 @@ async function main() {
   const curK24 = parseFloat((snapM[1].match(/k24:([\d.]+)/) || [])[1]);
   if (!(curK24 > 0)) fail('cannot parse current SNAP.k24.');
 
-  /* ---- 1) spot gold & silver ---- */
+  /* ---- 1) gold: DJG board first, spot-derived fallback ---- */
   const xau = await spot('XAU');
   const xag = await spot('XAG');
-  if (!xau) fail('could not fetch a gold spot price from any source — leaving index.html untouched.');
-  if (xau < 1000 || xau > 10000) fail('gold spot out of sane range: ' + xau);
-
-  const spotAED = xau / TROY * PEG;
-  const k24 = q25(spotAED * PREM);
-  if (Math.abs(k24 - curK24) / curK24 > 0.25) {
-    fail(`computed 24K ${k24} differs from current ${curK24} by >25% — refusing to publish (possible bad feed).`);
+  const djg = await fetchDJG();
+  const oldK14 = parseFloat((snapM[1].match(/k14:([\d.]+)/) || [])[1]) || null;
+  const oldSpot24 = parseFloat((snapM[1].match(/spot24:([\d.]+)/) || [])[1]) || null;
+  const saneVsCurrent = (v) => v > 0 && Math.abs(v - curK24) / curK24 <= 0.25;
+  let k24, k22, k21, k18, k14, spot24, spot22, src;
+  if (djg && saneVsCurrent(djg.k24)) {
+    /* Board values are used exactly as published. spot24 stores the current
+       spot-derived raw 24K, so the page's premium factor (SNAP.k24 /
+       SNAP.spot24) recalibrates the live in-browser estimate to the board. */
+    k24 = djg.k24; k22 = djg.k22; k21 = djg.k21; k18 = djg.k18; k14 = djg.k14;
+    if (xau && xau >= 1000 && xau <= 10000) spot24 = r2(xau / TROY * PEG);
+    else if (oldSpot24) spot24 = oldSpot24;
+    else spot24 = r2(k24 / PREM);
+    spot22 = r2(spot24 * (k22 / k24));
+    src = 'Dubai Jewellery Group board via dubaicityofgold.com' + (djg.updated ? ' ("' + djg.updated + '")' : '');
+  } else {
+    if (djg) console.error('WARN: DJG board parsed but failed the sanity check — falling back to spot-derived rates.');
+    if (!xau) fail('could not fetch a gold spot price from any source and no usable DJG board — leaving index.html untouched.');
+    if (xau < 1000 || xau > 10000) fail('gold spot out of sane range: ' + xau);
+    const spotAED = xau / TROY * PEG;
+    k24 = q25(spotAED * PREM);
+    if (!saneVsCurrent(k24)) {
+      fail(`computed 24K ${k24} differs from current ${curK24} by >25% — refusing to publish (possible bad feed).`);
+    }
+    k22 = q25(k24 * R22); k21 = q25(k24 * R21); k18 = q25(k24 * R18);
+    k14 = oldK14 ? q25(k24 * (oldK14 / curK24)) : q25(k24 * (262.50 / 442.25));
+    spot24 = r2(spotAED); spot22 = r2(spotAED * RS22);
+    src = 'spot-derived fallback (DJG board unavailable)';
   }
-  const k22 = q25(k24 * R22), k21 = q25(k24 * R21), k18 = q25(k24 * R18);
   let sv = null, sv925 = null;
   if (xag && xag > 5 && xag < 150) { sv = r2(xag / TROY * PEG); sv925 = r2(sv * 0.925); }
   const oldSv = snapM[1].match(/sv:([\d.]+)/), oldSv925 = snapM[1].match(/sv925:([\d.]+)/);
   if (sv === null) { sv = parseFloat(oldSv[1]); sv925 = parseFloat(oldSv925[1]); }
 
   const D = dubaiDates();
-  const newSnap = `var SNAP={k24:${f2(k24)},k22:${f2(k22)},k21:${f2(k21)},k18:${f2(k18)},sv:${f2(sv)},sv925:${f2(sv925)},spot24:${f2(r2(spotAED))},spot22:${f2(r2(spotAED * RS22))}};`;
+  const newSnap = `var SNAP={k24:${f2(k24)},k22:${f2(k22)},k21:${f2(k21)},k18:${f2(k18)},k14:${f2(k14)},sv:${f2(sv)},sv925:${f2(sv925)},spot24:${f2(spot24)},spot22:${f2(spot22)}};`;
 
   let out = html;
   const rep = (re, to, what) => {
@@ -141,10 +193,17 @@ async function main() {
     `<meta property="og:title" content="Dubai Gold Rate Today \u2014 22K AED ${f2(k22)}/g">`, 'og:title');
   rep(/snapshot of \d{1,2} \w+ \d{4}/, 'snapshot of ' + D.long, 'rateNote date');
   rep(/(<span id="pillDate">)[^<]*<\/span>/, '$1' + D.full + '</span>', 'pillDate');
-  rep(/(<span id="lpUpdated">)Updated:[^<]*<\/span>/, '$1Updated: ' + D.short + ' \u00B7 Snapshot rate, Dubai</span>', 'lpUpdated');
-  rep(/On \d{1,2} \w+ \d{4}, the Dubai gold rate is AED [\d.]+ per gram for 24K, AED [\d.]+ for 22K, AED [\d.]+ for 21K and AED [\d.]+ for 18K/,
+  rep(/(<span id="lpUpdated">)Updated:[^<]*<\/span>/, '$1Updated: ' + D.short + (src.startsWith('Dubai') ? ' \u00B7 Dubai board rate (DJG)</span>' : ' \u00B7 Snapshot rate, Dubai</span>'), 'lpUpdated');
+  /* The page's FAQ section (and its FAQPage JSON-LD) was removed by the
+     owner, so these two replacements are OPTIONAL: applied only if the
+     patterns are present again one day. */
+  const repOpt = (re, to, what) => {
+    if (re.test(out)) { out = out.replace(re, to); }
+    else console.error('NOTE: optional pattern skipped (' + what + ').');
+  };
+  repOpt(/On \d{1,2} \w+ \d{4}, the Dubai gold rate is AED [\d.]+ per gram for 24K, AED [\d.]+ for 22K, AED [\d.]+ for 21K and AED [\d.]+ for 18K/,
     `On ${D.long}, the Dubai gold rate is AED ${f2(k24)} per gram for 24K, AED ${f2(k22)} for 22K, AED ${f2(k21)} for 21K and AED ${f2(k18)} for 18K`, 'JSON-LD FAQ 1');
-  rep(/22K gold in Dubai is AED [\d.]+ per gram on \d{1,2} \w+ \d{4}\./,
+  repOpt(/22K gold in Dubai is AED [\d.]+ per gram on \d{1,2} \w+ \d{4}\./,
     `22K gold in Dubai is AED ${f2(k22)} per gram on ${D.long}.`, 'JSON-LD FAQ 2');
 
   /* ---- 2) transfer rates ---- */
@@ -189,7 +248,7 @@ async function main() {
   /* ---- 3) write only if changed ---- */
   if (out === html) { console.log('No changes — index.html already up to date.'); return; }
   await writeFile(INDEX, out, 'utf8');
-  console.log(`Updated index.html: 24K AED ${f2(k24)}/g (spot $${xau}), silver AED ${f2(sv)}/g, snapshot date ${D.long}; transfer rates ${xrChanged ? 'refreshed (' + xr.date + ')' : 'unchanged'}.`);
+  console.log(`Updated index.html: 24K AED ${f2(k24)}/g [source: ${src}], silver AED ${f2(sv)}/g, snapshot date ${D.long}; transfer rates ${xrChanged ? 'refreshed (' + xr.date + ')' : 'unchanged'}.`);
 }
 
 main().catch((e) => fail(e && e.message ? e.message : String(e)));

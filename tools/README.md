@@ -6,12 +6,18 @@ so it works even when Muse is at its limit.
 
 ## What it updates (about 4× a day)
 
-1. **Gold & silver snapshot** in `index.html` — live spot price
+1. **Gold & silver snapshot** in `index.html` — PRIMARY source: the official
+   Dubai Jewellery Group board published on dubaicityofgold.com (24K/22K/
+   21K/18K/14K, server-rendered in that page's HTML). The exact board values
+   are baked in, and the page's live premium factor is recalibrated against
+   the board so the in-browser refresh tracks it. If the board can't be
+   fetched or parsed sanely, the robot falls back to the live spot price
    (api.gold-api.com, backup: fawazahmed0 dataset) converted at the USD/AED
-   peg 3.6725, using the same Dubai premium/karat ratios the page uses.
-   This snapshot is the fallback visitors see if their browser can't fetch
-   a live price, and what Google sees. (Visitors' browsers ALSO fetch the
-   live price directly on every visit — that part never needed the robot.)
+   peg 3.6725 with the original premium/karat ratios. Silver always comes
+   from spot. This snapshot is the fallback visitors see if their browser
+   can't fetch a live price, and what Google sees. (Visitors' browsers ALSO
+   fetch the live price directly on every visit — that part never needed
+   the robot.)
 2. **Send-money comparison rates** (the `XRATES` block in `index.html`) —
    mid-market AED→INR/PKR/PHP/LKR from open.er-api.com, Aspora's published
    rates from aspora.com (INR & PHP pages), Wise's published rates from
