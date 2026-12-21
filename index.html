@@ -1103,6 +1103,8 @@ footer .advertise strong{color:var(--gold2)}
 .submodal[hidden]{display:none}
 .sm-txt{color:var(--ink);font-weight:600;line-height:1.65;font-size:15px;margin:12px 0 0}
 .sm-txt a{color:var(--gold2)}
+.sm-txt a.sm-mail{display:inline-block;margin-top:8px;padding:11px 18px;border:1px solid var(--gold);border-radius:8px;background:rgba(207,161,79,.12);color:var(--gold2);font-weight:800;text-decoration:none;word-break:break-all}
+.sm-txt a.sm-mail:hover{filter:brightness(1.12)}
 .sm-txt p{margin:0 0 12px}
 .sm-cta{display:inline-block;margin-top:18px;text-decoration:none}
 .sm-backdrop{position:absolute;inset:0;background:rgba(5,3,1,.78);backdrop-filter:blur(4px)}
@@ -1274,7 +1276,7 @@ footer .advertise strong{color:var(--gold2)}
 (function(){
   var items=[
     '24K GOLD <b>AED 439.25</b> / g','22K GOLD <b>AED 406.75</b> / g','SILVER 999 <b>AED 5.04</b> / g',
-    'INDIA 22K <b>₹11,557</b> / g','PAKISTAN 22K <b>Rs 31,648</b> / g','SRI LANKA 22K <b>Rs 36,786</b> / g'
+    'INDIA 22K <b>₹11,548</b> / g','PAKISTAN 22K <b>Rs 31,648</b> / g','SRI LANKA 22K <b>Rs 36,786</b> / g'
   ];
   var half=items.map(function(t){return '<span>'+t+' &nbsp;<i>◆</i></span>';}).join('');
   document.getElementById('tickerTrack').innerHTML=half+half;
@@ -1401,7 +1403,7 @@ calc();
 /* ---------- compare with your country (search only) ---------- */
 (function(){
   var SPECIAL=[
-    {name:'India',sym:'\u20B9',r24:12608,r22:11557,fx:25.2104,note:'Kochi jeweller board rate (GoldPricesIndia) \u00B7 incl. duty & GST \u00B7 21 Dec 2026'},
+    {name:'India',sym:'\u20B9',r24:12598,r22:11548,fx:25.2104,note:'Kochi jeweller board rate (GoldPricesIndia) \u00B7 incl. duty & GST \u00B7 21 Dec 2026'},
     {name:'Pakistan',sym:'Rs ',r24:34526,r22:31648,fx:75.3374,note:'Karachi Sarafa board rate (indicative)'},
     {name:'Sri Lanka',sym:'Rs ',r24:40159,r22:36786,fx:90.7185,note:'Indicative local market rate'}
   ];
@@ -1578,9 +1580,9 @@ calc();
    SNAP.spot24/spot22 are kept solely as the compare section's world-spot
    reference values.) */
 (function(){
-  var SNAP={k24:439.25,k22:406.75,k21:390.00,k18:334.25,k14:260.75,sv:5.06,sv925:4.68,spot24:430.77,spot22:398.90};
+  var SNAP={k24:439.25,k22:406.75,k21:390.00,k18:334.25,k14:260.75,sv:5.06,sv925:4.68,spot24:430.30,spot22:398.46};
   window.GR={live:false,k24:SNAP.k24,k22:SNAP.k22,k21:SNAP.k21,k18:SNAP.k18,k14:SNAP.k14,sv:SNAP.sv,sv925:SNAP.sv925,spot24:SNAP.spot24,spot22:SNAP.spot22,factor:1};
-  window.GR_LABEL='today, 21 Dec 2026';window.GR_TS=1797849020001;
+  window.GR_LABEL='today, 21 Dec 2026';window.GR_TS=1797850322870;
   function f2(n){return n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
   function f0(n){return n.toLocaleString('en-US',{maximumFractionDigits:0});}
   function setLive(key,v){
@@ -1608,7 +1610,7 @@ calc();
     if(act)act.click();
     var tt=document.getElementById('tickerTrack');
     if(tt){var f=G.factor;
-      var items=['24K GOLD <b>AED '+f2(G.k24)+'</b> / g','22K GOLD <b>AED '+f2(G.k22)+'</b> / g','SILVER 999 <b>AED '+f2(G.sv)+'</b> / g','INDIA 22K <b>\u20B9'+Math.round(11557*f).toLocaleString('en-US')+'</b> / g','PAKISTAN 22K <b>Rs '+Math.round(31648*f).toLocaleString('en-US')+'</b> / g','SRI LANKA 22K <b>Rs '+Math.round(36786*f).toLocaleString('en-US')+'</b> / g'];
+      var items=['24K GOLD <b>AED '+f2(G.k24)+'</b> / g','22K GOLD <b>AED '+f2(G.k22)+'</b> / g','SILVER 999 <b>AED '+f2(G.sv)+'</b> / g','INDIA 22K <b>\u20B9'+Math.round(11548*f).toLocaleString('en-US')+'</b> / g','PAKISTAN 22K <b>Rs '+Math.round(31648*f).toLocaleString('en-US')+'</b> / g','SRI LANKA 22K <b>Rs '+Math.round(36786*f).toLocaleString('en-US')+'</b> / g'];
       var half=items.map(function(t){return '<span>'+t+' &nbsp;<i>\u25C6</i></span>';}).join('');
       tt.innerHTML=half+half;}
     document.querySelectorAll('[data-svmult]').forEach(function(e){e.textContent='AED '+f2(G.sv*parseFloat(e.getAttribute('data-svmult')));});
@@ -1645,7 +1647,7 @@ calc();
    Botim and Remitly publish no public web rate (app-only) — no number is
    shown for them, only a link. */
 (function(){
-  var XRATES=/*XRATES-BEGIN*/{"date":"21 Dec 2026","mid":{"INR":25.2104,"PKR":75.3438,"PHP":17.4685,"LKR":90.6716},"aspora":{"INR":25.09,"PHP":17.47},"wise":{"INR":25.15,"PKR":75.26,"PHP":17.51,"LKR":90.76}}/*XRATES-END*/;
+  var XRATES=/*XRATES-BEGIN*/{"date":"21 Dec 2026","mid":{"INR":25.2104,"PKR":75.3438,"PHP":17.4685,"LKR":90.6716},"aspora":{"INR":25.09,"PHP":17.47},"wise":{"INR":25.15,"PKR":75.26,"PHP":17.51,"LKR":90.77}}/*XRATES-END*/;
   var SYM={INR:'\u20B9',PKR:'Rs ',PHP:'\u20B1',LKR:'Rs '};
   var RC={INR:'india',PKR:'pakistan',PHP:'philippines',LKR:'sri-lanka'};
   var cur='INR',midLive=null,aspLive={};
@@ -1795,8 +1797,8 @@ calc();
 <button type="button" class="sm-close" data-close aria-label="Close">&times;</button>
 <h2 id="contactTitle">Contact <span class="gold">us</span></h2>
 <p class="sub">Questions, corrections or feedback about today's Dubai gold rate? We read every message and reply as soon as we can.</p>
-<p class="sm-txt">Email us any time at <a href="mailto:dubaigoldratetoday@gmail.com">dubaigoldratetoday@gmail.com</a>.</p>
-<a class="sb-btn sm-cta" href="mailto:dubaigoldratetoday@gmail.com?subject=Website%20enquiry">Write to us</a>
+<p class="sm-txt">Email us any time at<br><a class="sm-mail" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=dubaigoldratetoday@gmail.com&amp;su=Enquiry%20%E2%80%94%20Dubai%20Gold%20Rate%20Today" target="_blank" rel="noopener">dubaigoldratetoday@gmail.com</a></p>
+<a class="sb-btn sm-cta" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=dubaigoldratetoday@gmail.com&amp;su=Enquiry%20%E2%80%94%20Dubai%20Gold%20Rate%20Today" target="_blank" rel="noopener">Write to us</a>
 </div>
 </div>
 
@@ -1807,8 +1809,8 @@ calc();
 <h2 id="advTitle">Advertise <span class="gold">with us</span></h2>
 <p class="sub">Put your brand beside the live Dubai board rate, in front of gold buyers across the UAE and beyond.</p>
 <p class="sm-txt"><strong>Side billboards</strong> — tall video billboards in the side margins on wide desktop screens.<br><strong>In-page frames</strong> — billboard-style frames inside the page on mobile, tablet and laptop.</p>
-<p class="sm-txt">For rates and availability, email <a href="mailto:dubaigoldratetoday@gmail.com">dubaigoldratetoday@gmail.com</a>.</p>
-<a class="sb-btn sm-cta" href="mailto:dubaigoldratetoday@gmail.com?subject=Advertising%20enquiry">Email us to advertise</a>
+<p class="sm-txt">For rates and availability, email us:<br><a class="sm-mail" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=dubaigoldratetoday@gmail.com&amp;su=Advertise%20on%20Dubai%20Gold%20Rate%20Today" target="_blank" rel="noopener">dubaigoldratetoday@gmail.com</a></p>
+<a class="sb-btn sm-cta" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=dubaigoldratetoday@gmail.com&amp;su=Advertise%20on%20Dubai%20Gold%20Rate%20Today" target="_blank" rel="noopener">Email us to advertise</a>
 </div>
 </div>
 
