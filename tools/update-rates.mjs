@@ -223,7 +223,31 @@ async function main() {
   if (sv === null) { sv = parseFloat(oldSv[1]); sv925 = parseFloat(oldSv925[1]); }
 
   const D = dubaiDates();
-  const newSnap = `var SNAP={k24:${f2(k24)},k22:${f2(k22)},k21:${f2(k21)},k18:${f2(k18)},k14:${f2(k14)},sv:${f2(sv)},sv925:${f2(sv925)},spot24:${f2(spot24)},spot22:${f2(spot22)}};`;
+  /* Previous-board carry for the day-change indicator: pk* holds the last
+     board of the PREVIOUS Dubai day. It rolls forward only when the date
+     changes (or on first ever run, seeded from the board currently in the
+     file), so the indicator compares today's board against yesterday's
+     closing board all day long. Nothing is invented: with no previous
+     board on record the values equal today's and the page hides the
+     indicator (zero change). */
+  const fileBoard = { k24: curK24,
+    k22: parseFloat((snapM[1].match(/k22:([\d.]+)/) || [])[1]),
+    k21: parseFloat((snapM[1].match(/k21:([\d.]+)/) || [])[1]),
+    k18: parseFloat((snapM[1].match(/k18:([\d.]+)/) || [])[1]),
+    k14: parseFloat((snapM[1].match(/k14:([\d.]+)/) || [])[1]),
+    sv: parseFloat(oldSv[1]) };
+  let pk = null, pdate = (snapM[1].match(/pdate:'([^']*)'/) || [])[1] || null;
+  const oldPk24 = parseFloat((snapM[1].match(/pk24:([\d.]+)/) || [])[1]);
+  if (pdate && oldPk24 > 0) {
+    pk = { k24: oldPk24,
+      k22: parseFloat((snapM[1].match(/pk22:([\d.]+)/) || [])[1]),
+      k21: parseFloat((snapM[1].match(/pk21:([\d.]+)/) || [])[1]),
+      k18: parseFloat((snapM[1].match(/pk18:([\d.]+)/) || [])[1]),
+      k14: parseFloat((snapM[1].match(/pk14:([\d.]+)/) || [])[1]),
+      sv: parseFloat((snapM[1].match(/psv:([\d.]+)/) || [])[1]) };
+  }
+  if (!pk || pdate !== D.short) { pk = fileBoard; pdate = D.short; }
+  const newSnap = `var SNAP={k24:${f2(k24)},k22:${f2(k22)},k21:${f2(k21)},k18:${f2(k18)},k14:${f2(k14)},sv:${f2(sv)},sv925:${f2(sv925)},spot24:${f2(spot24)},spot22:${f2(spot22)},pk24:${f2(pk.k24)},pk22:${f2(pk.k22)},pk21:${f2(pk.k21)},pk18:${f2(pk.k18)},pk14:${f2(pk.k14)},psv:${f2(pk.sv)},pdate:'${pdate}'};`;
 
   let out = html;
   const rep = (re, to, what) => {
