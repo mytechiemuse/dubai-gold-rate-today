@@ -861,6 +861,30 @@ footer .advertise strong{color:var(--gold2)}
 </div>
 
 <div class="tabpane" id="pane-home">
+<section class="gs-split" aria-label="Gold and silver rates by weight">
+<div class="gs-panel gs-gold">
+<span class="gs-lab">22K Gold &middot; Most Bought &middot; Per Gram</span>
+<span class="gs-val">AED <span data-live="k22" data-fmt="num">406.75</span></span>
+<ul class="gs-rows">
+<li><span class="gs-k">1 gram</span><span class="gs-v" data-live="k22">AED 406.75</span></li>
+<li><span class="gs-k">10 grams</span><span class="gs-v" data-live="k22x10">AED 4,067.50</span></li>
+<li><span class="gs-k">100 grams</span><span class="gs-v" data-live="k22x100">AED 40,675.00</span></li>
+<li><span class="gs-k">1 kilogram</span><span class="gs-v" data-live="k22x1000">AED 406,750.00</span></li>
+</ul>
+<p class="gs-others"><span class="gs-oth-lab">Per gram</span><span class="gs-o"><span class="gs-ok">24K</span><span class="gs-ov" data-live="k24">AED 439.25</span></span><span class="gs-o"><span class="gs-ok">21K</span><span class="gs-ov" data-live="k21">AED 390.00</span></span><span class="gs-o"><span class="gs-ok">18K</span><span class="gs-ov" data-live="k18">AED 334.25</span></span><span class="gs-o"><span class="gs-ok">14K</span><span class="gs-ov" data-live="k14">AED 260.75</span></span></p>
+</div>
+<div class="gs-panel gs-silver">
+<span class="gs-lab">Fine Silver 999 &middot; Per Gram</span>
+<span class="gs-val">AED <span data-live="sv" data-fmt="num">5.05</span></span>
+<ul class="gs-rows">
+<li><span class="gs-k">1 gram</span><span class="gs-v" data-svmult="1">AED 5.05</span></li>
+<li><span class="gs-k">10 grams</span><span class="gs-v" data-svmult="10">AED 50.50</span></li>
+<li><span class="gs-k">100 grams</span><span class="gs-v" data-svmult="100">AED 505.00</span></li>
+<li><span class="gs-k">1 kilogram</span><span class="gs-v" data-svmult="1000">AED 5,050.00</span></li>
+</ul>
+<p class="gs-note">Silver follows the international spot price &mdash; there is no fixed Dubai retail silver board.</p>
+</div>
+</section>
 <a class="adx adx-a js-advertise" href="#advertiseSlot" aria-label="Advertise on Dubai Gold Rate Today - demonstration advertisement slot"><span class="adx-frame"><span class="adx-screen"><span class="adx-face adx-f1"><span class="adx-demo">DEMO</span><span class="adx-art adx-art-ring" aria-hidden="true"></span><span class="adx-txt"><span class="adx-kick">Premium Slot</span><span class="adx-name">Your Jewellery Shop</span><span class="adx-line">Your Ad Here — show your jewellery to thousands of Dubai gold buyers, right beside today&#8217;s live rates.</span></span><span class="adx-cta">Advertise Here</span></span><span class="adx-face adx-f2" aria-hidden="true"><span class="adx-demo">DEMO</span><span class="adx-art adx-art-coins" aria-hidden="true"></span><span class="adx-txt"><span class="adx-kick">Premium Slot</span><span class="adx-name">Your Exchange House</span><span class="adx-line">Send Money Home — reach people comparing live transfer rates to India, Pakistan, the Philippines and beyond.</span></span><span class="adx-cta">Advertise Here</span></span><span class="adx-face adx-f3" aria-hidden="true"><span class="adx-demo">DEMO</span><span class="adx-art adx-art-gem" aria-hidden="true"></span><span class="adx-txt"><span class="adx-kick">Premium Slot</span><span class="adx-name">Your Brand</span><span class="adx-line">Reach Dubai&#8217;s Gold Buyers — this billboard is reserved for your business.</span></span><span class="adx-cta">Advertise Here</span></span></span></span>
 <span class="adx-base" aria-hidden="true">Dubai Gold Rate Today</span></a>
 <div class="chips">
@@ -1276,7 +1300,7 @@ footer .advertise strong{color:var(--gold2)}
 (function(){
   var items=[
     '24K GOLD <b>AED 439.25</b> / g','22K GOLD <b>AED 406.75</b> / g','SILVER 999 <b>AED 5.04</b> / g',
-    'INDIA 22K <b>₹11,548</b> / g','PAKISTAN 22K <b>Rs 31,648</b> / g','SRI LANKA 22K <b>Rs 36,786</b> / g'
+    'INDIA 22K <b>₹11,554</b> / g','PAKISTAN 22K <b>Rs 31,648</b> / g','SRI LANKA 22K <b>Rs 36,786</b> / g'
   ];
   var half=items.map(function(t){return '<span>'+t+' &nbsp;<i>◆</i></span>';}).join('');
   document.getElementById('tickerTrack').innerHTML=half+half;
@@ -1403,7 +1427,7 @@ calc();
 /* ---------- compare with your country (search only) ---------- */
 (function(){
   var SPECIAL=[
-    {name:'India',sym:'\u20B9',r24:12598,r22:11548,fx:25.2104,note:'Kochi jeweller board rate (GoldPricesIndia) \u00B7 incl. duty & GST \u00B7 21 Dec 2026'},
+    {name:'India',sym:'\u20B9',r24:12604,r22:11554,fx:25.2104,note:'Kochi jeweller board rate (GoldPricesIndia) \u00B7 incl. duty & GST \u00B7 21 Dec 2026'},
     {name:'Pakistan',sym:'Rs ',r24:34526,r22:31648,fx:75.3374,note:'Karachi Sarafa board rate (indicative)'},
     {name:'Sri Lanka',sym:'Rs ',r24:40159,r22:36786,fx:90.7185,note:'Indicative local market rate'}
   ];
@@ -1580,9 +1604,9 @@ calc();
    SNAP.spot24/spot22 are kept solely as the compare section's world-spot
    reference values.) */
 (function(){
-  var SNAP={k24:439.25,k22:406.75,k21:390.00,k18:334.25,k14:260.75,sv:5.05,sv925:4.67,spot24:430.44,spot22:398.59};
+  var SNAP={k24:439.25,k22:406.75,k21:390.00,k18:334.25,k14:260.75,sv:5.05,sv925:4.67,spot24:430.46,spot22:398.61};
   window.GR={live:false,k24:SNAP.k24,k22:SNAP.k22,k21:SNAP.k21,k18:SNAP.k18,k14:SNAP.k14,sv:SNAP.sv,sv925:SNAP.sv925,spot24:SNAP.spot24,spot22:SNAP.spot22,factor:1};
-  window.GR_LABEL='today, 21 Dec 2026';window.GR_TS=1797851082136;
+  window.GR_LABEL='today, 21 Dec 2026';window.GR_TS=1797852087484;
   function f2(n){return n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
   function f0(n){return n.toLocaleString('en-US',{maximumFractionDigits:0});}
   function setLive(key,v){
@@ -1595,7 +1619,7 @@ calc();
     var G=window.GR,kv=[G.k24,G.k22,G.k21,G.k18,G.k14],kn=['24K','22K','21K','18K','14K'];
     setLive('k24',G.k24);setLive('k22',G.k22);setLive('k21',G.k21);setLive('k18',G.k18);setLive('k14',G.k14);
     setLive('sv',G.sv);setLive('sv925',G.sv925);
-    setLive('k22x8',G.k22*8);setLive('k22x10',G.k22*10);setLive('k22x1000',G.k22*1000);setLive('svx1000',G.sv*1000);
+    setLive('k22x8',G.k22*8);setLive('k22x10',G.k22*10);setLive('k22x100',G.k22*100);setLive('k22x1000',G.k22*1000);setLive('svx1000',G.sv*1000);
     var tb=document.getElementById('wtab');
     if(tb){tb.innerHTML='';[1,2,5,8,10,20,31.1035,100].forEach(function(g){
       var label=g===31.1035?'1 troy ounce':g+' gram'+(g>1?'s':'');
@@ -1610,7 +1634,7 @@ calc();
     if(act)act.click();
     var tt=document.getElementById('tickerTrack');
     if(tt){var f=G.factor;
-      var items=['24K GOLD <b>AED '+f2(G.k24)+'</b> / g','22K GOLD <b>AED '+f2(G.k22)+'</b> / g','SILVER 999 <b>AED '+f2(G.sv)+'</b> / g','INDIA 22K <b>\u20B9'+Math.round(11548*f).toLocaleString('en-US')+'</b> / g','PAKISTAN 22K <b>Rs '+Math.round(31648*f).toLocaleString('en-US')+'</b> / g','SRI LANKA 22K <b>Rs '+Math.round(36786*f).toLocaleString('en-US')+'</b> / g'];
+      var items=['24K GOLD <b>AED '+f2(G.k24)+'</b> / g','22K GOLD <b>AED '+f2(G.k22)+'</b> / g','SILVER 999 <b>AED '+f2(G.sv)+'</b> / g','INDIA 22K <b>\u20B9'+Math.round(11554*f).toLocaleString('en-US')+'</b> / g','PAKISTAN 22K <b>Rs '+Math.round(31648*f).toLocaleString('en-US')+'</b> / g','SRI LANKA 22K <b>Rs '+Math.round(36786*f).toLocaleString('en-US')+'</b> / g'];
       var half=items.map(function(t){return '<span>'+t+' &nbsp;<i>\u25C6</i></span>';}).join('');
       tt.innerHTML=half+half;}
     document.querySelectorAll('[data-svmult]').forEach(function(e){e.textContent='AED '+f2(G.sv*parseFloat(e.getAttribute('data-svmult')));});
@@ -1647,7 +1671,7 @@ calc();
    Botim and Remitly publish no public web rate (app-only) — no number is
    shown for them, only a link. */
 (function(){
-  var XRATES=/*XRATES-BEGIN*/{"date":"21 Dec 2026","mid":{"INR":25.2104,"PKR":75.3438,"PHP":17.4685,"LKR":90.6716},"aspora":{"INR":25.09,"PHP":17.47},"wise":{"INR":25.15,"PKR":75.26,"PHP":17.51,"LKR":90.74}}/*XRATES-END*/;
+  var XRATES=/*XRATES-BEGIN*/{"date":"21 Dec 2026","mid":{"INR":25.2104,"PKR":75.3438,"PHP":17.4685,"LKR":90.6716},"aspora":{"INR":25.09,"PHP":17.47},"wise":{"INR":25.15,"PKR":75.26,"PHP":17.52,"LKR":90.74}}/*XRATES-END*/;
   var SYM={INR:'\u20B9',PKR:'Rs ',PHP:'\u20B1',LKR:'Rs '};
   var RC={INR:'india',PKR:'pakistan',PHP:'philippines',LKR:'sri-lanka'};
   var cur='INR',midLive=null,aspLive={};
@@ -1743,7 +1767,12 @@ calc();
     if(hs)hs.hidden=(id!=='pane-home');
     if(id==='pane-chart'){var act=document.querySelector('.chart-tabs button[aria-pressed="true"]');if(act)setTimeout(function(){act.click();},30);}
   }
-  btns.forEach(function(b){b.addEventListener('click',function(){show(b.getAttribute('data-pane'));var tb=document.getElementById('tabbar');if(tb)tb.scrollIntoView({block:'start'});});});
+  /* Tab clicks ONLY switch panes - they never scroll. (The old handler
+     also scrolled the tab bar into view on every click, which dragged
+     the page up to the top each time any tab - e.g. Home - was tapped.
+     The pane simply swaps in place and the visitor stays exactly where
+     they were.) */
+  btns.forEach(function(b){b.addEventListener('click',function(){show(b.getAttribute('data-pane'));});});
   var AM={'#':'pane-home','#rates':'pane-rates','#silver':'pane-rates','#weights':'pane-rates','#spotlight':'pane-rates','#chart':'pane-chart','#converter':'pane-converter','#xfer':'pane-converter','#sendmoney':'pane-converter','#compare':'pane-compare','#calculator':'pane-calc'};
   function jump(hash){
     if(hash==='#'){show('pane-home');window.scrollTo(0,0);return true;}
@@ -2381,6 +2410,38 @@ h2,h3,.hs-h,.hb-val,.card .p,.silver .p,.cv-out .val,.result .tot b,.hr-v,.hv-ro
   .hb-val{font-size:clamp(34px,11vw,42px)}
   .hs-board-hero{padding:14px 16px}
 }
+</style>
+<style>
+/* ===== Home split panel: GOLD | SILVER by weight (owner layout) =====
+   Two calm panels directly under the hero: 22K gold by weight on the
+   left, silver by weight on the right. Labels in Copperplate, figures
+   in LEMON MILK, every value right-aligned with tabular numerals so
+   the columns line up perfectly. All values are filled from window.GR
+   (the SNAP board) by apply() - data-live / data-svmult hooks only. */
+.gs-split{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:20px 0 4px}
+.gs-panel{padding:20px 22px 14px;border-radius:8px;background:linear-gradient(165deg,rgba(26,19,10,.88),rgba(13,10,6,.92))}
+.gs-gold{border:1px solid rgba(236,201,135,.30)}
+.gs-silver{border:1px solid rgba(205,216,228,.32);background:linear-gradient(165deg,rgba(24,27,32,.90),rgba(11,12,15,.94))}
+.gs-lab{display:block;font-family:var(--caps);font-size:11px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--gold2)}
+.gs-silver .gs-lab{color:#cfd9e4}
+.gs-val{display:block;margin-top:8px;font-family:var(--display);font-weight:700;font-size:clamp(36px,3.6vw,50px);line-height:1.05;font-variant-numeric:tabular-nums;color:#fdf3d0}
+.gs-silver .gs-val{color:#f2f6fa}
+.gs-rows{list-style:none;margin:12px 0 0;padding:0}
+.gs-rows li{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid rgba(236,201,135,.13)}
+.gs-silver .gs-rows li{border-bottom-color:rgba(205,216,228,.14)}
+.gs-rows li:last-child{border-bottom:0}
+.gs-k{font-family:var(--caps);font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.gs-silver .gs-k{color:#aeb9c6}
+.gs-v{font-family:var(--display);font-weight:700;font-size:clamp(19px,2vw,24px);color:#fdf6df;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.gs-silver .gs-v{color:#eef3f8}
+.gs-others{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;margin:12px 0 4px;padding-top:12px;border-top:1px solid rgba(236,201,135,.13);font-variant-numeric:tabular-nums}
+.gs-oth-lab{font-family:var(--caps);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut)}
+.gs-o{display:inline-flex;align-items:baseline;gap:7px}
+.gs-ok{font-family:var(--caps);font-size:12px;letter-spacing:.12em;color:var(--gold2)}
+.gs-ov{font-weight:700;font-size:15.5px;color:#fdf6df;white-space:nowrap}
+.gs-note{margin:12px 0 4px;padding-top:12px;border-top:1px solid rgba(205,216,228,.14);font-size:13.5px;line-height:1.55;color:#b9c4d1}
+@media (max-width:820px){.gs-split{grid-template-columns:1fr}}
+@media (max-width:480px){.gs-panel{padding:16px 16px 12px}.gs-val{font-size:clamp(32px,10.5vw,40px)}}
 </style>
 </body>
 </html>
