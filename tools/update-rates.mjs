@@ -27,7 +27,8 @@
  *      sanity failure keeps the previous baked India values — nothing is
  *      ever invented. The two ticker mentions of the India 22K rate are
  *      kept in step with the same value.
- *   3. MID-MARKET FX — refreshes the `XRATES.mid` rates (open.er-api.com)
+ *   3. MID-MARKET FX — refreshes the `XRATES.mid` rates (FloatRates AED
+ *      daily file first — it refreshes intraday; open.er-api.com fallback)
  *      used by the hero currency strip (AED 1 in INR/PKR/PHP/LKR).
  *      (The "Send Money Home" comparison section was removed by the owner
  *      on 21 Dec 2026: Botim publishes no rates and the provider figures
@@ -293,10 +294,25 @@ async function main() {
   let xrChanged = false;
 
   try {
-    const j = await fetchJSON('https://open.er-api.com/v6/latest/USD');
-    if (j && j.result === 'success' && j.rates && j.rates.AED) {
-      for (const c of ['INR', 'PKR', 'PHP', 'LKR']) {
-        if (j.rates[c]) { xr.mid[c] = Math.round(j.rates[c] / j.rates.AED * 10000) / 10000; xrChanged = true; }
+    /* Primary: FloatRates AED daily file (refreshed intraday). Fallback:
+       open.er-api.com (daily). Only mid-market rates are baked; the
+       visitor's browser re-fetches live on the same chain. */
+    let fxDone = false;
+    try {
+      const fr = await fetchJSON('https://www.floatrates.com/daily/aed.json');
+      if (fr && fr.inr && parseFloat(fr.inr.rate) > 15 && parseFloat(fr.inr.rate) < 40) {
+        for (const c of ['INR', 'PKR', 'PHP', 'LKR']) {
+          const e = fr[c.toLowerCase()];
+          if (e && parseFloat(e.rate) > 0) { xr.mid[c] = Math.round(parseFloat(e.rate) * 10000) / 10000; xrChanged = true; fxDone = true; }
+        }
+      }
+    } catch (e) { /* fall through to the er-api fallback */ }
+    if (!fxDone) {
+      const j = await fetchJSON('https://open.er-api.com/v6/latest/USD');
+      if (j && j.result === 'success' && j.rates && j.rates.AED) {
+        for (const c of ['INR', 'PKR', 'PHP', 'LKR']) {
+          if (j.rates[c]) { xr.mid[c] = Math.round(j.rates[c] / j.rates.AED * 10000) / 10000; xrChanged = true; }
+        }
       }
     }
   } catch (e) { console.error('WARN: mid-market fetch failed, keeping previous values.'); }

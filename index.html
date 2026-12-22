@@ -13,12 +13,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<title>Dubai Gold Rate Today — 22K AED 401.25, 24K AED 433.25 per Gram (22 Dec 2026)</title>
+<title>Dubai Gold Rate Today — 22K AED 401.00, 24K AED 433.00 per Gram (22 Dec 2026)</title>
 <link rel="canonical" href="https://mytechiemuse.github.io/dubai-gold-rate-today/">
 <meta property="og:url" content="https://mytechiemuse.github.io/dubai-gold-rate-today/">
-<meta name="description" content="Dubai gold rate today, 22 December 2026: 24K AED 433.25/g, 22K AED 401.25/g, 21K AED 384.75/g, 18K AED 329.75/g. Silver AED 4.90/g. Compare the gold rate in 158 countries with Dubai, plus a making-charge calculator and currency converter.">
+<meta name="description" content="Dubai gold rate today, 22 December 2026: 24K AED 433.00/g, 22K AED 401.00/g, 21K AED 384.50/g, 18K AED 329.50/g. Silver AED 4.87/g. Compare the gold rate in 158 countries with Dubai, plus a making-charge calculator and currency converter.">
 <meta name="keywords" content="Dubai gold rate today, gold price Dubai, 22K gold rate Dubai, 24K gold price UAE, gold rate per gram Dubai, silver rate Dubai today, Dubai Jewellery Group gold rate, gold rate India vs Dubai, Pakistan gold rate, Sri Lanka gold rate, Dubai vs India gold price comparison">
-<meta property="og:title" content="Dubai Gold Rate Today — 22K AED 401.25/g">
+<meta property="og:title" content="Dubai Gold Rate Today — 22K AED 401.00/g">
 <meta property="og:description" content="Today's Dubai gold rates for 24K, 22K, 21K & 18K in AED per gram, plus silver rate, gold rates for 158 countries compared with Dubai, and a making-charge calculator.">
 <meta property="og:type" content="website">
 <meta name="robots" content="index, follow">
@@ -1070,7 +1070,7 @@ footer .advertise strong{color:var(--gold2)}
 (function(){
   var items=[
     '24K GOLD <b>AED 439.25</b> / g','22K GOLD <b>AED 406.75</b> / g','SILVER 999 <b>AED 5.04</b> / g',
-    'INDIA 22K <b>₹11,397</b> / g','PAKISTAN 22K <b>Rs 31,648</b> / g','SRI LANKA 22K <b>Rs 36,786</b> / g'
+    'INDIA 22K <b>₹11,391</b> / g','PAKISTAN 22K <b>Rs 31,648</b> / g','SRI LANKA 22K <b>Rs 36,786</b> / g'
   ];
   var half=items.map(function(t){return '<span>'+t+' &nbsp;<i>◆</i></span>';}).join('');
   document.getElementById('tickerTrack').innerHTML=half+half;
@@ -1140,18 +1140,54 @@ calc();
   bH.addEventListener('click',function(){setDir('home');});
   amt.addEventListener('input',run);cur.addEventListener('input',run);
   run();
-  /* live FX refresh (open.er-api.com, free, no key) — snapshot rates stay if it fails */
+  /* live FX refresh — chained free mid-market sources, freshest first:
+     1) FloatRates AED daily file (refreshed intraday)
+     2) open.er-api.com AED (daily)
+     3) fawazahmed0 currency dataset, today's dated snapshot (daily)
+     4) exchangerate-api.com v4 AED (daily)
+     The baked snapshot rates stay if every source fails. */
+  function fxDateLabel(dstr){
+    var d=new Date(dstr); if(isNaN(d))return null;
+    return d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+  }
+  function fxApply(map,label){
+    if(!map||!(map.INR>15&&map.INR<40))return false;
+    var codes=Object.keys(CURR),n=0,i,c;
+    for(i=0;i<codes.length;i++){c=codes[i];if(map[c]>0)n++;}
+    if(n<50)return false;
+    for(i=0;i<codes.length;i++){c=codes[i];if(map[c]>0)CURR[c].per=map[c];}
+    if(label)FXLABEL=label;
+    run();
+    return true;
+  }
+  function fxFromFloat(j){
+    if(!j||!j.inr||!(j.inr.rate>0))return null;
+    var map={}; Object.keys(j).forEach(function(k){var e=j[k],v=e?parseFloat(e.rate):NaN;if(v>0)map[k.toUpperCase()]=v;});
+    return {map:map,label:fxDateLabel(j.inr.date)};
+  }
+  function fxFromRates(j){
+    if(!j||!j.rates||!(j.rates.INR>0))return null;
+    var lab=null;
+    if(j.time_last_update_utc)lab=fxDateLabel(j.time_last_update_utc);
+    else if(j.date)lab=fxDateLabel(j.date+'T00:00:00Z');
+    return {map:j.rates,label:lab};
+  }
+  function fxFromFawaz(j){
+    if(!j||!j.aed||!(j.aed.inr>0))return null;
+    var map={}; Object.keys(j.aed).forEach(function(k){var v=j.aed[k];if(typeof v==='number'&&v>0)map[k.toUpperCase()]=v;});
+    return {map:map,label:j.date?fxDateLabel(j.date+'T00:00:00Z'):null};
+  }
+  function fxFetch(url,parse){
+    return fetch(url,{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){var p=parse(j);if(!p||!fxApply(p.map,p.label))throw 0;});
+  }
   function fxLoad(){
     if(!window.fetch)return;
-    fetch('https://open.er-api.com/v6/latest/USD',{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){
-      if(!j||j.result!=='success'||!j.rates||!j.rates.AED)return;
-      var changed=false;
-      Object.keys(CURR).forEach(function(c){if(j.rates[c]){CURR[c].per=j.rates[c]/j.rates.AED;changed=true;}});
-      if(changed){
-        if(j.time_last_update_utc){var d=new Date(j.time_last_update_utc);if(!isNaN(d))FXLABEL=d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});}
-        run();
-      }
-    }).catch(function(){});
+    var today=new Date().toISOString().slice(0,10);
+    fxFetch('https://www.floatrates.com/daily/aed.json',fxFromFloat)
+    .catch(function(){return fxFetch('https://open.er-api.com/v6/latest/AED',fxFromRates);})
+    .catch(function(){return fxFetch('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@'+today+'/v1/currencies/aed.json',fxFromFawaz);})
+    .catch(function(){return fxFetch('https://api.exchangerate-api.com/v4/latest/AED',fxFromRates);})
+    .catch(function(){});
   }
   fxLoad();
   setInterval(fxLoad,60000);
@@ -1273,7 +1309,7 @@ calc();
 /* ---------- compare with your country (search only) ---------- */
 (function(){
   var SPECIAL=[
-    {name:'India',sym:'\u20B9',r24:12433,r22:11397,fx:25.1863,note:'Kochi jeweller board rate (GoldPricesIndia) \u00B7 incl. duty & GST \u00B7 22 Dec 2026'},
+    {name:'India',sym:'\u20B9',r24:12426,r22:11391,fx:25.1829,note:'Kochi jeweller board rate (GoldPricesIndia) \u00B7 incl. duty & GST \u00B7 22 Dec 2026'},
     {name:'Pakistan',sym:'Rs ',r24:34526,r22:31648,fx:75.3374,note:'Karachi Sarafa board rate (indicative)'},
     {name:'Sri Lanka',sym:'Rs ',r24:40159,r22:36786,fx:90.7185,note:'Indicative local market rate'}
   ];
@@ -1471,9 +1507,9 @@ calc();
    SNAP.spot24/spot22 are kept solely as the compare section's world-spot
    reference values.) */
 (function(){
-  var SNAP={k24:433.25,k22:401.25,k21:384.75,k18:329.75,k14:257.25,sv:4.90,sv925:4.53,spot24:424.32,spot22:392.98,pk24:437.00,pk22:404.75,pk21:388.00,pk18:332.50,pk14:259.50,psv:4.98,pdate:'22 Dec 2026'};
+  var SNAP={k24:433.00,k22:401.00,k21:384.50,k18:329.50,k14:257.00,sv:4.87,sv925:4.50,spot24:423.99,spot22:392.66,pk24:437.00,pk22:404.75,pk21:388.00,pk18:332.50,pk14:259.50,psv:4.98,pdate:'22 Dec 2026'};
   window.GR={live:false,k24:SNAP.k24,k22:SNAP.k22,k21:SNAP.k21,k18:SNAP.k18,k14:SNAP.k14,sv:SNAP.sv,sv925:SNAP.sv925,spot24:SNAP.spot24,spot22:SNAP.spot22,pk24:SNAP.pk24||0,pk22:SNAP.pk22||0,pk21:SNAP.pk21||0,pk18:SNAP.pk18||0,pk14:SNAP.pk14||0,psv:SNAP.psv||0,factor:1};
-  window.GR_LABEL='today, 22 Dec 2026';window.GR_TS=1797922633648;
+  window.GR_LABEL='today, 22 Dec 2026';window.GR_TS=1797932617148;
   function f2(n){return n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
   function f0(n){return n.toLocaleString('en-US',{maximumFractionDigits:0});}
   function setLive(key,v){
@@ -1504,7 +1540,7 @@ calc();
     function chgH(cur,prev){if(!(prev>0))return '';var dv=Math.round((cur-prev)*100)/100;if(!dv)return '';return ' <span class="'+(dv>0?'tk-up':'tk-dn')+'">'+(dv>0?'\u25B2 +':'\u25BC \u2212')+Math.abs(dv).toFixed(2)+'</span>';}
     var tt=document.getElementById('tickerTrack');
     if(tt){var f=G.factor;
-      var items=['24K GOLD <b>AED '+f2(G.k24)+'</b> / g'+chgH(G.k24,G.pk24),'22K GOLD <b>AED '+f2(G.k22)+'</b> / g'+chgH(G.k22,G.pk22),'SILVER 999 <b>AED '+f2(G.sv)+'</b> / g','INDIA 22K <b>\u20B9'+Math.round(11397*f).toLocaleString('en-US')+'</b> / g','PAKISTAN 22K <b>Rs '+Math.round(31648*f).toLocaleString('en-US')+'</b> / g','SRI LANKA 22K <b>Rs '+Math.round(36786*f).toLocaleString('en-US')+'</b> / g'];
+      var items=['24K GOLD <b>AED '+f2(G.k24)+'</b> / g'+chgH(G.k24,G.pk24),'22K GOLD <b>AED '+f2(G.k22)+'</b> / g'+chgH(G.k22,G.pk22),'SILVER 999 <b>AED '+f2(G.sv)+'</b> / g','INDIA 22K <b>\u20B9'+Math.round(11391*f).toLocaleString('en-US')+'</b> / g','PAKISTAN 22K <b>Rs '+Math.round(31648*f).toLocaleString('en-US')+'</b> / g','SRI LANKA 22K <b>Rs '+Math.round(36786*f).toLocaleString('en-US')+'</b> / g'];
       var half=items.map(function(t){return '<span>'+t+' &nbsp;<i>\u25C6</i></span>';}).join('');
       tt.innerHTML=half+half;}
     document.querySelectorAll('[data-svmult]').forEach(function(e){e.textContent='AED '+f2(G.sv*parseFloat(e.getAttribute('data-svmult')));});
@@ -1532,13 +1568,13 @@ calc();
 <script>
 /* ---------- Hero currency strip (AED 1 in INR / PKR / PHP / LKR) ----------
    The strip under the hero CTAs, linking to the Converter tab. Fed by the
-   baked XRATES.mid snapshot (refreshed by the rates robot from
-   open.er-api.com) and refreshed live in the browser from the same source.
+   baked XRATES.mid snapshot (refreshed by the rates robot, FloatRates
+   first) and refreshed live in the browser on the same source chain.
    (The Send Money comparison section was removed by the owner on
    21 Dec 2026 — Botim publishes no rates and the provider figures were
    not trusted; no provider rate appears anywhere on this page.) */
 (function(){
-  var XRATES=/*XRATES-BEGIN*/{"date":"22 Dec 2026","mid":{"INR":25.1863,"PKR":75.303,"PHP":17.4947,"LKR":90.6711}}/*XRATES-END*/;
+  var XRATES=/*XRATES-BEGIN*/{"date":"22 Dec 2026","mid":{"INR":25.1829,"PKR":75.2768,"PHP":17.4817,"LKR":90.7308}}/*XRATES-END*/;
   function fmt(v){return v.toFixed(2);}
   function render(mid){
     if(!mid)return;
@@ -1549,10 +1585,23 @@ calc();
     });
   }
   if(XRATES&&XRATES.mid)render(XRATES.mid);
+  function pick(j){
+    if(!j)return null;
+    if(j.inr&&parseFloat(j.inr.rate)>0)return {INR:parseFloat(j.inr.rate),PKR:j.pkr&&parseFloat(j.pkr.rate),PHP:j.php&&parseFloat(j.php.rate),LKR:j.lkr&&parseFloat(j.lkr.rate)};
+    if(j.rates&&j.rates.INR>0)return j.rates;
+    if(j.aed&&j.aed.inr>0)return {INR:j.aed.inr,PKR:j.aed.pkr,PHP:j.aed.php,LKR:j.aed.lkr};
+    return null;
+  }
+  function tryUrl(u){
+    return fetch(u,{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){var m=pick(j);if(!m||!(m.INR>15&&m.INR<40))throw 0;render(m);});
+  }
   function load(){
-    fetch('https://open.er-api.com/v6/latest/AED').then(function(r){return r.json();}).then(function(j){
-      if(j&&j.rates)render(j.rates);
-    }).catch(function(){});
+    if(!window.fetch)return;
+    var today=new Date().toISOString().slice(0,10);
+    tryUrl('https://www.floatrates.com/daily/aed.json')
+    .catch(function(){return tryUrl('https://open.er-api.com/v6/latest/AED');})
+    .catch(function(){return tryUrl('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@'+today+'/v1/currencies/aed.json');})
+    .catch(function(){});
   }
   load();setInterval(load,60000);
 })();
