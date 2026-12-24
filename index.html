@@ -19,7 +19,7 @@
 <meta property="og:url" content="https://mytechiemuse.github.io/dubai-gold-rate-today/">
 <meta property="og:image" content="https://mytechiemuse.github.io/dubai-gold-rate-today/icon.svg">
 <meta name="twitter:image" content="https://mytechiemuse.github.io/dubai-gold-rate-today/icon.svg">
-<meta name="description" content="Dubai gold rate today, 24 December 2026: 24K AED 438.50/g, 22K AED 406.00/g, 21K AED 389.25/g, 18K AED 333.75/g. Silver AED 5.03/g. Compare the gold rate in 158 countries with Dubai, plus a making-charge calculator and currency converter.">
+<meta name="description" content="Dubai gold rate today, 24 December 2026: 24K AED 438.50/g, 22K AED 406.00/g, 21K AED 389.25/g, 18K AED 333.75/g. Silver AED 5.02/g. Compare the gold rate in 158 countries with Dubai, plus a making-charge calculator and currency converter.">
 <meta name="keywords" content="Dubai gold rate today, gold price Dubai, 22K gold rate Dubai, 24K gold price UAE, gold rate per gram Dubai, silver rate Dubai today, Dubai Jewellery Group gold rate, gold rate India vs Dubai, Pakistan gold rate, Sri Lanka gold rate, Dubai vs India gold price comparison">
 <meta property="og:title" content="Dubai Gold Rate Today — 22K AED 406.00/g">
 <meta property="og:description" content="Today's Dubai gold rates for 24K, 22K, 21K & 18K in AED per gram, plus silver rate, gold rates for 158 countries compared with Dubai, and a making-charge calculator.">
@@ -1135,7 +1135,7 @@ body.loc-mode [data-chg]{display:none!important}
 (function(){
   var items=[
     '24K GOLD <b>AED 439.25</b> / g','22K GOLD <b>AED 406.75</b> / g','SILVER 999 <b>AED 5.04</b> / g',
-    'INDIA 22K <b>₹11,579</b> / g','PAKISTAN 22K <b>Rs 31,648</b> / g','SRI LANKA 22K <b>Rs 36,786</b> / g'
+    'INDIA 22K <b>₹11,584</b> / g','PAKISTAN 22K <b>Rs 31,648</b> / g','SRI LANKA 22K <b>Rs 36,786</b> / g'
   ];
   var half=items.map(function(t){return '<span>'+t+' &nbsp;<i>◆</i></span>';}).join('');
   document.getElementById('tickerTrack').innerHTML=half+half;
@@ -1374,7 +1374,7 @@ calc();
 /* ---------- compare with your country (search only) ---------- */
 (function(){
   var SPECIAL=[
-    {name:'India',sym:'\u20B9',r24:12632,r22:11579,fx:25.2899,note:'Kochi jeweller board rate (GoldPricesIndia) \u00B7 incl. duty & GST \u00B7 24 Dec 2026'},
+    {name:'India',sym:'\u20B9',r24:12637,r22:11584,fx:25.2899,note:'Kochi jeweller board rate (GoldPricesIndia) \u00B7 incl. duty & GST \u00B7 24 Dec 2026'},
     {name:'Pakistan',sym:'Rs ',r24:34526,r22:31648,fx:75.3374,note:'Karachi Sarafa board rate (indicative)'},
     {name:'Sri Lanka',sym:'Rs ',r24:40159,r22:36786,fx:90.7185,note:'Indicative local market rate'}
   ];
@@ -1572,9 +1572,9 @@ calc();
    SNAP.spot24/spot22 are kept solely as the compare section's world-spot
    reference values.) */
 (function(){
-  var SNAP={k24:438.50,k22:406.00,k21:389.25,k18:333.75,k14:260.25,sv:5.03,sv925:4.65,spot24:428.88,spot22:397.09,in24:12632,in22:11579,pk24:434.75,pk22:402.50,pk21:386.00,pk18:330.75,pk14:258.00,psv:4.93,pdate:'24 Dec 2026'};
+  var SNAP={k24:438.50,k22:406.00,k21:389.25,k18:333.75,k14:260.25,sv:5.02,sv925:4.64,spot24:429.10,spot22:397.30,in24:12637,in22:11584,pk24:434.75,pk22:402.50,pk21:386.00,pk18:330.75,pk14:258.00,psv:4.93,pdate:'24 Dec 2026'};
   window.GR={live:false,k24:SNAP.k24,k22:SNAP.k22,k21:SNAP.k21,k18:SNAP.k18,k14:SNAP.k14,sv:SNAP.sv,sv925:SNAP.sv925,spot24:SNAP.spot24,spot22:SNAP.spot22,in24:SNAP.in24||0,in22:SNAP.in22||0,pk24:SNAP.pk24||0,pk22:SNAP.pk22||0,pk21:SNAP.pk21||0,pk18:SNAP.pk18||0,pk14:SNAP.pk14||0,psv:SNAP.psv||0,factor:1};
-  window.GR_LABEL='today, 24 Dec 2026';window.GR_TS=1798132029835;
+  window.GR_LABEL='today, 24 Dec 2026';window.GR_TS=1798133606329;
   function f2(n){return n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
   function f0(n){return n.toLocaleString('en-US',{maximumFractionDigits:0});}
   function setLive(key,v){
@@ -1605,7 +1605,7 @@ calc();
     function chgH(cur,prev){if(!(prev>0))return '';var dv=Math.round((cur-prev)*100)/100;if(!dv)return '';return ' <span class="'+(dv>0?'tk-up':'tk-dn')+'">'+(dv>0?'\u25B2 +':'\u25BC \u2212')+Math.abs(dv).toFixed(2)+'</span>';}
     var tt=document.getElementById('tickerTrack');
     if(tt){var f=G.factor;
-      var items=['24K GOLD <b>AED '+f2(G.k24)+'</b> / g'+chgH(G.k24,G.pk24),'22K GOLD <b>AED '+f2(G.k22)+'</b> / g'+chgH(G.k22,G.pk22),'SILVER 999 <b>AED '+f2(G.sv)+'</b> / g','INDIA 22K <b>\u20B9'+Math.round(11579*f).toLocaleString('en-US')+'</b> / g','PAKISTAN 22K <b>Rs '+Math.round(31648*f).toLocaleString('en-US')+'</b> / g','SRI LANKA 22K <b>Rs '+Math.round(36786*f).toLocaleString('en-US')+'</b> / g'];
+      var items=['24K GOLD <b>AED '+f2(G.k24)+'</b> / g'+chgH(G.k24,G.pk24),'22K GOLD <b>AED '+f2(G.k22)+'</b> / g'+chgH(G.k22,G.pk22),'SILVER 999 <b>AED '+f2(G.sv)+'</b> / g','INDIA 22K <b>\u20B9'+Math.round(11584*f).toLocaleString('en-US')+'</b> / g','PAKISTAN 22K <b>Rs '+Math.round(31648*f).toLocaleString('en-US')+'</b> / g','SRI LANKA 22K <b>Rs '+Math.round(36786*f).toLocaleString('en-US')+'</b> / g'];
       var half=items.map(function(t){return '<span>'+t+' &nbsp;<i>\u25C6</i></span>';}).join('');
       tt.innerHTML=half+half;}
     document.querySelectorAll('[data-svmult]').forEach(function(e){e.textContent='AED '+f2(G.sv*parseFloat(e.getAttribute('data-svmult')));});
@@ -2466,6 +2466,35 @@ body{overflow-x:clip}
 #installHelp h3{margin:0 0 8px;color:var(--gold2);font-size:1.05rem}
 #installHelp p{margin:0;font-size:.95rem;line-height:1.55;color:var(--ink)}
 #installHelp .ih-close{margin-top:14px;width:100%;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#171106;border:0;border-radius:99px;padding:11px;font-weight:700;cursor:pointer;min-height:44px}
+</style>
+<style>
+/* ===== Pass: text-overlap fixes (owner report 2026-12-24) =====
+   1) The Copperplate webfont's own line metrics are only ~0.59em tall,
+      so any Copperplate text left at line-height:normal that wraps to
+      two lines (or stacks a sub-line) printed its lines on top of each
+      other - the hero board label in BOTH Dubai and location mode, and
+      the "8 g / 1 Sovereign" weight chip. Give those lines real air.
+   2) The sticky head wrapper was see-through (translucent top bar +
+      transparent gaps), so page text ghosted through the header and
+      the tab bar while scrolling. It is solid now - nothing shows
+      through, at any scroll position.
+   3) In location mode on phones, long country names wrapped the
+      header brand mid-phrase ("ALGERIA GOLD RATE" / "TODAY"). The
+      brand now breaks deliberately - country line, then "Rate Today" -
+      the same two-line shape as the hero title. Dubai is untouched. */
+.hb-lab{line-height:1.6}
+@media(max-width:560px){.hb-lab{letter-spacing:.16em}}
+.gs-wtabs button{line-height:1.3}
+.gs-wtabs button .wsub{line-height:1.4;margin-top:3px}
+.headstick{background:#0b0704}
+.topbar{background:rgba(11,7,4,.97)}
+@media(max-width:760px){
+  body.loc-mode .brand .bname{line-height:1.14}
+  body.loc-mode .brand .bname .bcity{display:block}
+}
+@media(max-width:560px){
+  body.loc-mode .brand .bname{font-size:20px}
+}
 </style>
 <div id="installHelp" hidden><div class="ih-card"><h3>Get the Gold Rate app — Completely Free</h3><p id="installHelpTxt"></p><p style="font-size:12.5px;line-height:1.5;color:#b8a888;margin:10px 0 0">100% free. It only adds this website as an app on your phone — nothing else will be installed. No sign-up, remove anytime.</p><button type="button" class="ih-close" id="installHelpClose">Close</button></div></div>
 <script>
