@@ -26,7 +26,10 @@
  *      the purity-ratio sanity check, so neither is used. Any fetch or
  *      sanity failure keeps the previous baked India values — nothing is
  *      ever invented. The two ticker mentions of the India 22K rate are
- *      kept in step with the same value.
+ *      kept in step with the same value. The same published values are
+ *      also carried in the SNAP block as in24/in22, which the page's
+ *      location mode reads for its India view (refreshed and carried
+ *      forward under the same sanity rules).
  *   3. MID-MARKET FX — refreshes the `XRATES.mid` rates (FloatRates AED
  *      daily file first — it refreshes intraday; open.er-api.com fallback)
  *      used by the hero currency strip (AED 1 in INR/PKR/PHP/LKR).
@@ -190,6 +193,7 @@ async function main() {
   const xau = await spot('XAU');
   const xag = await spot('XAG');
   const djg = await fetchDJG();
+  const indEarly = await fetchIndia();
   const oldK14 = parseFloat((snapM[1].match(/k14:([\d.]+)/) || [])[1]) || null;
   const oldSpot24 = parseFloat((snapM[1].match(/spot24:([\d.]+)/) || [])[1]) || null;
   const saneVsCurrent = (v) => v > 0 && Math.abs(v - curK24) / curK24 <= 0.25;
@@ -248,7 +252,18 @@ async function main() {
       sv: parseFloat((snapM[1].match(/psv:([\d.]+)/) || [])[1]) };
   }
   if (!pk || pdate !== D.short) { pk = fileBoard; pdate = D.short; }
-  const newSnap = `var SNAP={k24:${f2(k24)},k22:${f2(k22)},k21:${f2(k21)},k18:${f2(k18)},k14:${f2(k14)},sv:${f2(sv)},sv925:${f2(sv925)},spot24:${f2(spot24)},spot22:${f2(spot22)},pk24:${f2(pk.k24)},pk22:${f2(pk.k22)},pk21:${f2(pk.k21)},pk18:${f2(pk.k18)},pk14:${f2(pk.k14)},psv:${f2(pk.sv)},pdate:'${pdate}'};`;
+  /* India published rate (Kochi jeweller board) carried in SNAP as
+     in24/in22 for the page's location mode: refreshed when the fetch is
+     sane against the previously published value, otherwise the previous
+     values are carried forward untouched — never invented. */
+  let in24 = parseFloat((snapM[1].match(/in24:([\d.]+)/) || [])[1]) || 0;
+  let in22 = parseFloat((snapM[1].match(/in22:([\d.]+)/) || [])[1]) || 0;
+  if (indEarly && indEarly.r24 > 0 && indEarly.r22 > 0) {
+    if (!in24 || Math.abs(indEarly.r24 - in24) / in24 <= 0.25) { in24 = indEarly.r24; in22 = indEarly.r22; }
+    else console.error('WARN: India published rate moved >25% vs SNAP — keeping previous in24/in22.');
+  }
+  const inFields = (in24 > 0 && in22 > 0) ? `,in24:${in24},in22:${in22}` : '';
+  const newSnap = `var SNAP={k24:${f2(k24)},k22:${f2(k22)},k21:${f2(k21)},k18:${f2(k18)},k14:${f2(k14)},sv:${f2(sv)},sv925:${f2(sv925)},spot24:${f2(spot24)},spot22:${f2(spot22)}${inFields},pk24:${f2(pk.k24)},pk22:${f2(pk.k22)},pk21:${f2(pk.k21)},pk18:${f2(pk.k18)},pk14:${f2(pk.k14)},psv:${f2(pk.sv)},pdate:'${pdate}'};`;
 
   let out = html;
   const rep = (re, to, what) => {
@@ -324,7 +339,7 @@ async function main() {
   /* ---- 3) India compare rate (published Kochi jeweller board) ----
      Fail-soft by design: any problem keeps the previous baked values. */
   let indiaNote = 'unchanged';
-  const ind = await fetchIndia();
+  const ind = indEarly;
   const indM = out.match(/\{name:'India',sym:'[^']*',r24:([\d.]+),r22:([\d.]+),fx:([\d.]+),note:'[^']*'\}/);
   if (ind && indM) {
     const curI24 = parseFloat(indM[1]);

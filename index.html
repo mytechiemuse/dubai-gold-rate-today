@@ -19,7 +19,7 @@
 <meta property="og:url" content="https://mytechiemuse.github.io/dubai-gold-rate-today/">
 <meta property="og:image" content="https://mytechiemuse.github.io/dubai-gold-rate-today/icon.svg">
 <meta name="twitter:image" content="https://mytechiemuse.github.io/dubai-gold-rate-today/icon.svg">
-<meta name="description" content="Dubai gold rate today, 24 December 2026: 24K AED 438.75/g, 22K AED 406.25/g, 21K AED 389.50/g, 18K AED 334.00/g. Silver AED 5.01/g. Compare the gold rate in 158 countries with Dubai, plus a making-charge calculator and currency converter.">
+<meta name="description" content="Dubai gold rate today, 24 December 2026: 24K AED 438.75/g, 22K AED 406.25/g, 21K AED 389.50/g, 18K AED 334.00/g. Silver AED 5.02/g. Compare the gold rate in 158 countries with Dubai, plus a making-charge calculator and currency converter.">
 <meta name="keywords" content="Dubai gold rate today, gold price Dubai, 22K gold rate Dubai, 24K gold price UAE, gold rate per gram Dubai, silver rate Dubai today, Dubai Jewellery Group gold rate, gold rate India vs Dubai, Pakistan gold rate, Sri Lanka gold rate, Dubai vs India gold price comparison">
 <meta property="og:title" content="Dubai Gold Rate Today — 22K AED 406.25/g">
 <meta property="og:description" content="Today's Dubai gold rates for 24K, 22K, 21K & 18K in AED per gram, plus silver rate, gold rates for 158 countries compared with Dubai, and a making-charge calculator.">
@@ -654,7 +654,54 @@ footer .advertise strong{color:var(--gold2)}
 <h1><span class="l1">Dubai Gold</span><span class="l2">Rate Today</span></h1>
 <p class="tagline">Today's official Dubai board rate for every karat — the same rate in every shop across Dubai, Abu Dhabi &amp; Sharjah.</p>
 <div class="fresh" id="freshMain"><span class="fresh-dot" aria-hidden="true"></span><span id="freshTxt">Updated 21 Dec 2026</span></div>
-<section class="gs-split" aria-label="Gold and silver rates by weight">
+<style id="loc-css">
+.locbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 10px;margin:16px auto 2px;max-width:880px;padding:0 12px}
+.locbar .loc-lab{font-weight:700;color:#c9b489;font-size:.92rem;letter-spacing:.02em}
+.locbar select{background:#171208;color:#f6efdd;border:1px solid rgba(207,161,79,.5);border-radius:6px;padding:9px 10px;font:inherit;font-size:.95rem;max-width:100%}
+.locbar select:focus{outline:2px solid rgba(236,201,135,.7);outline-offset:1px}
+.locbar .loc-auto{flex-basis:100%;text-align:center;color:#9d8c5f;font-size:.8rem;margin-top:2px;min-height:1em}
+body.loc-mode [data-chg]{display:none!important}
+#locSplit .gs-note{margin-top:12px}
+@media (max-width:560px){.locbar select{flex:1 1 140px}}
+</style>
+<div class="locbar" id="locBar">
+<label class="loc-lab" for="locCountry">Gold rate for</label>
+<select id="locCountry" aria-label="Choose your country"></select>
+<select id="locCity" aria-label="Choose your city" style="display:none"></select>
+<span class="loc-auto" id="locAuto"></span>
+</div>
+<section class="gs-split" id="locSplit" aria-label="Gold and silver rates for your country" style="display:none">
+<div class="gs-panel gs-gold">
+<div class="hs-board hs-board-hero"><span class="hb-lab" id="locLab">22K Gold &middot; Most Bought &middot; Per Gram</span><span class="hb-val" id="locValWrap">&mdash;</span></div>
+<div class="gs-wtabs" id="locGoldWtabs" role="group" aria-label="Choose weight">
+<button type="button" data-w="1" class="on" aria-pressed="true">1 g</button>
+<button type="button" data-w="10" aria-pressed="false">10 g</button>
+<button type="button" data-w="100" aria-pressed="false">100 g</button>
+<button type="button" data-w="1000" aria-pressed="false">1 kg</button>
+</div>
+<ul class="hs-rates" id="locKaratList">
+<li data-karat="k24" tabindex="0" role="button" aria-pressed="false" title="Show 24K as the main rate"><span class="hr-k">24K</span><span class="hr-v" id="locV24">&mdash;</span><span class="hr-u">/ gram</span><span class="hr-main" aria-hidden="true">Main rate</span></li>
+<li class="hr-hot is-sel" data-karat="k22" tabindex="0" role="button" aria-pressed="true" title="Show 22K as the main rate"><span class="hr-k">22K</span><span class="hr-v" id="locV22">&mdash;</span><span class="hr-u">/ gram</span><span class="hr-main" aria-hidden="true">Main rate</span></li>
+<li data-karat="k21" tabindex="0" role="button" aria-pressed="false" title="Show 21K as the main rate"><span class="hr-k">21K</span><span class="hr-v" id="locV21">&mdash;</span><span class="hr-u">/ gram</span><span class="hr-main" aria-hidden="true">Main rate</span></li>
+<li data-karat="k18" tabindex="0" role="button" aria-pressed="false" title="Show 18K as the main rate"><span class="hr-k">18K</span><span class="hr-v" id="locV18">&mdash;</span><span class="hr-u">/ gram</span><span class="hr-main" aria-hidden="true">Main rate</span></li>
+<li data-karat="k14" tabindex="0" role="button" aria-pressed="false" title="Show 14K as the main rate"><span class="hr-k">14K</span><span class="hr-v" id="locV14">&mdash;</span><span class="hr-u">/ gram</span><span class="hr-main" aria-hidden="true">Main rate</span></li>
+</ul>
+<p class="gs-note" id="locNote">Loading the latest international spot price&hellip;</p>
+</div>
+<div class="gs-panel gs-silver">
+<span class="gs-lab" id="locSilverLab">Fine Silver 999 &middot; Per Gram</span>
+<span class="gs-val" id="locSilverWrap">&mdash;</span>
+<div class="gs-wtabs gs-wtabs-sv" id="locSilverWtabs" role="group" aria-label="Choose weight">
+<button type="button" data-w="1" class="on" aria-pressed="true">1 g</button>
+<button type="button" data-w="10" aria-pressed="false">10 g</button>
+<button type="button" data-w="100" aria-pressed="false">100 g</button>
+<button type="button" data-w="1000" aria-pressed="false">1 kg</button>
+</div>
+<p class="gs-others"><span class="gs-o"><span class="gs-ok">925 Sterling</span><span class="gs-ov" id="locSv925">&mdash;</span><span class="gs-ou">/ gram</span></span></p>
+<p class="gs-note">Silver follows the international spot price in every country.</p>
+</div>
+</section>
+<section class="gs-split" id="dubaiSplit" aria-label="Gold and silver rates by weight">
 <div class="gs-panel gs-gold">
 <div class="hs-board hs-board-hero" id="hsHeroBoard"><span class="hb-lab" id="hsHeroLab">22K Gold &middot; Most Bought in Dubai &middot; Per Gram</span><span class="hb-val">AED <span id="hsHeroVal" data-live="k22" data-fmt="num">406.75</span> <span class="daychg" id="chgHero"></span></span></div>
 <div class="gs-wtabs" id="gsGoldWtabs" role="group" aria-label="Choose weight">
@@ -1085,7 +1132,7 @@ footer .advertise strong{color:var(--gold2)}
 (function(){
   var items=[
     '24K GOLD <b>AED 439.25</b> / g','22K GOLD <b>AED 406.75</b> / g','SILVER 999 <b>AED 5.04</b> / g',
-    'INDIA 22K <b>₹11,650</b> / g','PAKISTAN 22K <b>Rs 31,648</b> / g','SRI LANKA 22K <b>Rs 36,786</b> / g'
+    'INDIA 22K <b>₹11,649</b> / g','PAKISTAN 22K <b>Rs 31,648</b> / g','SRI LANKA 22K <b>Rs 36,786</b> / g'
   ];
   var half=items.map(function(t){return '<span>'+t+' &nbsp;<i>◆</i></span>';}).join('');
   document.getElementById('tickerTrack').innerHTML=half+half;
@@ -1324,7 +1371,7 @@ calc();
 /* ---------- compare with your country (search only) ---------- */
 (function(){
   var SPECIAL=[
-    {name:'India',sym:'\u20B9',r24:12709,r22:11650,fx:25.286,note:'Kochi jeweller board rate (GoldPricesIndia) \u00B7 incl. duty & GST \u00B7 24 Dec 2026'},
+    {name:'India',sym:'\u20B9',r24:12708,r22:11649,fx:25.2849,note:'Kochi jeweller board rate (GoldPricesIndia) \u00B7 incl. duty & GST \u00B7 24 Dec 2026'},
     {name:'Pakistan',sym:'Rs ',r24:34526,r22:31648,fx:75.3374,note:'Karachi Sarafa board rate (indicative)'},
     {name:'Sri Lanka',sym:'Rs ',r24:40159,r22:36786,fx:90.7185,note:'Indicative local market rate'}
   ];
@@ -1522,9 +1569,9 @@ calc();
    SNAP.spot24/spot22 are kept solely as the compare section's world-spot
    reference values.) */
 (function(){
-  var SNAP={k24:438.75,k22:406.25,k21:389.50,k18:334.00,k14:260.50,sv:5.01,sv925:4.63,spot24:431.48,spot22:399.52,pk24:434.75,pk22:402.50,pk21:386.00,pk18:330.75,pk14:258.00,psv:4.93,pdate:'24 Dec 2026'};
-  window.GR={live:false,k24:SNAP.k24,k22:SNAP.k22,k21:SNAP.k21,k18:SNAP.k18,k14:SNAP.k14,sv:SNAP.sv,sv925:SNAP.sv925,spot24:SNAP.spot24,spot22:SNAP.spot22,pk24:SNAP.pk24||0,pk22:SNAP.pk22||0,pk21:SNAP.pk21||0,pk18:SNAP.pk18||0,pk14:SNAP.pk14||0,psv:SNAP.psv||0,factor:1};
-  window.GR_LABEL='today, 24 Dec 2026';window.GR_TS=1798095448574;
+  var SNAP={k24:438.75,k22:406.25,k21:389.50,k18:334.00,k14:260.50,sv:5.02,sv925:4.64,spot24:431.47,spot22:399.51,in24:12708,in22:11649,pk24:434.75,pk22:402.50,pk21:386.00,pk18:330.75,pk14:258.00,psv:4.93,pdate:'24 Dec 2026'};
+  window.GR={live:false,k24:SNAP.k24,k22:SNAP.k22,k21:SNAP.k21,k18:SNAP.k18,k14:SNAP.k14,sv:SNAP.sv,sv925:SNAP.sv925,spot24:SNAP.spot24,spot22:SNAP.spot22,in24:SNAP.in24||0,in22:SNAP.in22||0,pk24:SNAP.pk24||0,pk22:SNAP.pk22||0,pk21:SNAP.pk21||0,pk18:SNAP.pk18||0,pk14:SNAP.pk14||0,psv:SNAP.psv||0,factor:1};
+  window.GR_LABEL='today, 24 Dec 2026';window.GR_TS=1798099663876;
   function f2(n){return n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
   function f0(n){return n.toLocaleString('en-US',{maximumFractionDigits:0});}
   function setLive(key,v){
@@ -1555,7 +1602,7 @@ calc();
     function chgH(cur,prev){if(!(prev>0))return '';var dv=Math.round((cur-prev)*100)/100;if(!dv)return '';return ' <span class="'+(dv>0?'tk-up':'tk-dn')+'">'+(dv>0?'\u25B2 +':'\u25BC \u2212')+Math.abs(dv).toFixed(2)+'</span>';}
     var tt=document.getElementById('tickerTrack');
     if(tt){var f=G.factor;
-      var items=['24K GOLD <b>AED '+f2(G.k24)+'</b> / g'+chgH(G.k24,G.pk24),'22K GOLD <b>AED '+f2(G.k22)+'</b> / g'+chgH(G.k22,G.pk22),'SILVER 999 <b>AED '+f2(G.sv)+'</b> / g','INDIA 22K <b>\u20B9'+Math.round(11650*f).toLocaleString('en-US')+'</b> / g','PAKISTAN 22K <b>Rs '+Math.round(31648*f).toLocaleString('en-US')+'</b> / g','SRI LANKA 22K <b>Rs '+Math.round(36786*f).toLocaleString('en-US')+'</b> / g'];
+      var items=['24K GOLD <b>AED '+f2(G.k24)+'</b> / g'+chgH(G.k24,G.pk24),'22K GOLD <b>AED '+f2(G.k22)+'</b> / g'+chgH(G.k22,G.pk22),'SILVER 999 <b>AED '+f2(G.sv)+'</b> / g','INDIA 22K <b>\u20B9'+Math.round(11649*f).toLocaleString('en-US')+'</b> / g','PAKISTAN 22K <b>Rs '+Math.round(31648*f).toLocaleString('en-US')+'</b> / g','SRI LANKA 22K <b>Rs '+Math.round(36786*f).toLocaleString('en-US')+'</b> / g'];
       var half=items.map(function(t){return '<span>'+t+' &nbsp;<i>\u25C6</i></span>';}).join('');
       tt.innerHTML=half+half;}
     document.querySelectorAll('[data-svmult]').forEach(function(e){e.textContent='AED '+f2(G.sv*parseFloat(e.getAttribute('data-svmult')));});
@@ -1589,7 +1636,7 @@ calc();
    21 Dec 2026 — Botim publishes no rates and the provider figures were
    not trusted; no provider rate appears anywhere on this page.) */
 (function(){
-  var XRATES=/*XRATES-BEGIN*/{"date":"24 Dec 2026","mid":{"INR":25.286,"PKR":75.3906,"PHP":17.4922,"LKR":90.7795}}/*XRATES-END*/;
+  var XRATES=/*XRATES-BEGIN*/{"date":"24 Dec 2026","mid":{"INR":25.2849,"PKR":75.392,"PHP":17.49,"LKR":90.7811}}/*XRATES-END*/;
   function fmt(v){return v.toFixed(2);}
   function render(mid){
     if(!mid)return;
@@ -2437,6 +2484,330 @@ if('serviceWorker' in navigator){ window.addEventListener('load', function(){ na
     btn.style.display='none'; show();
   }
 })();
+</script>
+<script>
+/* ---------- location mode: the gold rate for YOUR country ----------
+   Dubai stays exactly what it has always been on this page: the official
+   Dubai Jewellery Group board snapshot (window.GR), rendered by the
+   original scripts above — this script never writes to window.GR and
+   never touches the Dubai panels. For any other country it computes an
+   indicative rate in the visitor's browser from the international spot
+   price (api.gold-api.com — the same source the rates robot falls back
+   to — with the fawazahmed0 dataset as backup) converted at mid-market
+   FX (open.er-api.com, with fallbacks), refreshed every 60 seconds like
+   the page's currency converter, and labelled indicative everywhere it
+   appears. India is the one exception: it prefers the published Kochi
+   jeweller board rate (duty & GST included) that the robot bakes into
+   the snapshot as GR.in24 / GR.in22, cross-checked against the live
+   spot conversion — if the two ever disagree wildly, spot stands and
+   the label says so. The visitor's country is auto-detected
+   (api.country.is, then the browser timezone, then Dubai); a manual
+   choice always wins and is remembered in the browser. */
+(function(){
+  var TROY=31.1034768;
+  var LOC_COUNTRIES=[{"n":"Afghanistan","iso":"AF","c":"AFN","s":"AFN ","cn":"Afghan Afghanis"},{"n":"Albania","iso":"AL","c":"ALL","s":"ALL ","cn":"Albanian Lek"},{"n":"Algeria","iso":"DZ","c":"DZD","s":"DZD ","cn":"Algerian Dinars"},{"n":"Angola","iso":"AO","c":"AOA","s":"AOA ","cn":"Angolan Kwanzas"},{"n":"Argentina","iso":"AR","c":"ARS","s":"ARS ","cn":"Argentine Pesos"},{"n":"Armenia","iso":"AM","c":"AMD","s":"AMD ","cn":"Armenian Drams"},{"n":"Australia","iso":"AU","c":"AUD","s":"A$","cn":"Australian Dollars"},{"n":"Austria","iso":"AT","c":"EUR","s":"€","cn":"Euros"},{"n":"Azerbaijan","iso":"AZ","c":"AZN","s":"AZN ","cn":"Azerbaijani Manats"},{"n":"Bahamas","iso":"BS","c":"BSD","s":"BSD ","cn":"Bahamian Dollars"},{"n":"Bahrain","iso":"BH","c":"BHD","s":"BHD ","cn":"Bahraini Dinars"},{"n":"Bangladesh","iso":"BD","c":"BDT","s":"BDT ","cn":"Bangladeshi Takas"},{"n":"Belarus","iso":"BY","c":"BYN","s":"BYN ","cn":"Belarusian Rubles"},{"n":"Belgium","iso":"BE","c":"EUR","s":"€","cn":"Euros"},{"n":"Belize","iso":"BZ","c":"BZD","s":"BZD ","cn":"Belize Dollars"},{"n":"Bolivia","iso":"BO","c":"BOB","s":"BOB ","cn":"Bolivian Bolivianos"},{"n":"Bosnia and Herzegovina","iso":"BA","c":"BAM","s":"BAM ","cn":"Bosnia-Herzegovina Convertible Marks"},{"n":"Botswana","iso":"BW","c":"BWP","s":"BWP ","cn":"Botswana Pulas"},{"n":"Brazil","iso":"BR","c":"BRL","s":"R$ ","cn":"Brazilian Reals"},{"n":"Brunei","iso":"BN","c":"BND","s":"BND ","cn":"Brunei Dollars"},{"n":"Bulgaria","iso":"BG","c":"EUR","s":"€","cn":"Euros"},{"n":"Burkina Faso","iso":"BF","c":"XOF","s":"XOF ","cn":"West African CFA Francs"},{"n":"Cambodia","iso":"KH","c":"KHR","s":"KHR ","cn":"Cambodian Riels"},{"n":"Cameroon","iso":"CM","c":"XAF","s":"XAF ","cn":"Central African CFA Francs"},{"n":"Canada","iso":"CA","c":"CAD","s":"C$","cn":"Canadian Dollars"},{"n":"Chad","iso":"TD","c":"XAF","s":"XAF ","cn":"Central African CFA Francs"},{"n":"Chile","iso":"CL","c":"CLP","s":"CLP ","cn":"Chilean Pesos"},{"n":"China","iso":"CN","c":"CNY","s":"¥","cn":"Chinese Yuan"},{"n":"Colombia","iso":"CO","c":"COP","s":"COP ","cn":"Colombian Pesos"},{"n":"Comoros","iso":"KM","c":"KMF","s":"KMF ","cn":"Comorian Francs"},{"n":"Costa Rica","iso":"CR","c":"CRC","s":"CRC ","cn":"Costa Rican Colones"},{"n":"Croatia","iso":"HR","c":"EUR","s":"€","cn":"Euros"},{"n":"Cuba","iso":"CU","c":"CUP","s":"CUP ","cn":"Cuban Pesos"},{"n":"Cyprus","iso":"CY","c":"EUR","s":"€","cn":"Euros"},{"n":"Czech Republic","iso":"CZ","c":"CZK","s":"CZK ","cn":"Czech Korunas"},{"n":"DR Congo","iso":"CD","c":"CDF","s":"CDF ","cn":"Congolese Francs"},{"n":"Denmark","iso":"DK","c":"DKK","s":"DKK ","cn":"Danish Kroner"},{"n":"Djibouti","iso":"DJ","c":"DJF","s":"DJF ","cn":"Djiboutian Francs"},{"n":"Dominican Republic","iso":"DO","c":"DOP","s":"DOP ","cn":"Dominican Pesos"},{"n":"Ecuador","iso":"EC","c":"USD","s":"$","cn":"US Dollars"},{"n":"Egypt","iso":"EG","c":"EGP","s":"EGP ","cn":"Egyptian Pounds"},{"n":"El Salvador","iso":"SV","c":"USD","s":"$","cn":"US Dollars"},{"n":"Equatorial Guinea","iso":"GQ","c":"XAF","s":"XAF ","cn":"Central African CFA Francs"},{"n":"Eritrea","iso":"ER","c":"ERN","s":"ERN ","cn":"Eritrean Nakfas"},{"n":"Estonia","iso":"EE","c":"EUR","s":"€","cn":"Euros"},{"n":"Ethiopia","iso":"ET","c":"ETB","s":"ETB ","cn":"Ethiopian Birr"},{"n":"Fiji","iso":"FJ","c":"FJD","s":"FJD ","cn":"Fijian Dollars"},{"n":"Finland","iso":"FI","c":"EUR","s":"€","cn":"Euros"},{"n":"France","iso":"FR","c":"EUR","s":"€","cn":"Euros"},{"n":"Georgia","iso":"GE","c":"GEL","s":"GEL ","cn":"Georgian Laris"},{"n":"Germany","iso":"DE","c":"EUR","s":"€","cn":"Euros"},{"n":"Ghana","iso":"GH","c":"GHS","s":"GHS ","cn":"Ghanaian Cedis"},{"n":"Greece","iso":"GR","c":"EUR","s":"€","cn":"Euros"},{"n":"Guatemala","iso":"GT","c":"GTQ","s":"GTQ ","cn":"Guatemalan Quetzals"},{"n":"Guinea","iso":"GN","c":"GNF","s":"GNF ","cn":"Guinean Francs"},{"n":"Guyana","iso":"GY","c":"GYD","s":"GYD ","cn":"Guyanese Dollars"},{"n":"Haiti","iso":"HT","c":"HTG","s":"HTG ","cn":"Haitian Gourdes"},{"n":"Honduras","iso":"HN","c":"HNL","s":"HNL ","cn":"Honduran Lempiras"},{"n":"Hong Kong","iso":"HK","c":"HKD","s":"HK$","cn":"Hong Kong Dollars"},{"n":"Hungary","iso":"HU","c":"HUF","s":"HUF ","cn":"Hungarian Forints"},{"n":"Iceland","iso":"IS","c":"ISK","s":"ISK ","cn":"Icelandic Kronur"},{"n":"India","iso":"IN","c":"INR","s":"₹","cn":"Indian Rupees"},{"n":"Indonesia","iso":"ID","c":"IDR","s":"Rp ","cn":"Indonesian Rupiahs"},{"n":"Iran","iso":"IR","c":"IRR","s":"IRR ","cn":"Iranian Rials"},{"n":"Iraq","iso":"IQ","c":"IQD","s":"IQD ","cn":"Iraqi Dinars"},{"n":"Ireland","iso":"IE","c":"EUR","s":"€","cn":"Euros"},{"n":"Israel","iso":"IL","c":"ILS","s":"ILS ","cn":"Israeli Shekels"},{"n":"Italy","iso":"IT","c":"EUR","s":"€","cn":"Euros"},{"n":"Jamaica","iso":"JM","c":"JMD","s":"JMD ","cn":"Jamaican Dollars"},{"n":"Japan","iso":"JP","c":"JPY","s":"¥","cn":"Japanese Yen"},{"n":"Jordan","iso":"JO","c":"JOD","s":"JOD ","cn":"Jordanian Dinars"},{"n":"Kazakhstan","iso":"KZ","c":"KZT","s":"KZT ","cn":"Kazakhstani Tenges"},{"n":"Kenya","iso":"KE","c":"KES","s":"KSh ","cn":"Kenyan Shillings"},{"n":"Kosovo","iso":"XK","c":"EUR","s":"€","cn":"Euros"},{"n":"Kuwait","iso":"KW","c":"KWD","s":"KWD ","cn":"Kuwaiti Dinars"},{"n":"Kyrgyzstan","iso":"KG","c":"KGS","s":"KGS ","cn":"Kyrgyzstani Soms"},{"n":"Laos","iso":"LA","c":"LAK","s":"LAK ","cn":"Lao Kips"},{"n":"Latvia","iso":"LV","c":"EUR","s":"€","cn":"Euros"},{"n":"Lebanon","iso":"LB","c":"LBP","s":"LBP ","cn":"Lebanese Pounds"},{"n":"Lesotho","iso":"LS","c":"LSL","s":"LSL ","cn":"Lesotho Lotis"},{"n":"Liberia","iso":"LR","c":"LRD","s":"LRD ","cn":"Liberian Dollars"},{"n":"Libya","iso":"LY","c":"LYD","s":"LYD ","cn":"Libyan Dinars"},{"n":"Lithuania","iso":"LT","c":"EUR","s":"€","cn":"Euros"},{"n":"Luxembourg","iso":"LU","c":"EUR","s":"€","cn":"Euros"},{"n":"Macau","iso":"MO","c":"MOP","s":"MOP ","cn":"Macanese Patacas"},{"n":"Madagascar","iso":"MG","c":"MGA","s":"MGA ","cn":"Malagasy Ariaries"},{"n":"Malawi","iso":"MW","c":"MWK","s":"MWK ","cn":"Malawian Kwachas"},{"n":"Malaysia","iso":"MY","c":"MYR","s":"RM ","cn":"Malaysian Ringgits"},{"n":"Maldives","iso":"MV","c":"MVR","s":"MVR ","cn":"Maldivian Rufiyaas"},{"n":"Mali","iso":"ML","c":"XOF","s":"XOF ","cn":"West African CFA Francs"},{"n":"Malta","iso":"MT","c":"EUR","s":"€","cn":"Euros"},{"n":"Mauritania","iso":"MR","c":"MRU","s":"MRU ","cn":"Mauritanian Ouguiyas"},{"n":"Mauritius","iso":"MU","c":"MUR","s":"Rs ","cn":"Mauritian Rupees"},{"n":"Mexico","iso":"MX","c":"MXN","s":"MXN ","cn":"Mexican Pesos"},{"n":"Moldova","iso":"MD","c":"MDL","s":"MDL ","cn":"Moldovan Lei"},{"n":"Mongolia","iso":"MN","c":"MNT","s":"MNT ","cn":"Mongolian Togrogs"},{"n":"Montenegro","iso":"ME","c":"EUR","s":"€","cn":"Euros"},{"n":"Morocco","iso":"MA","c":"MAD","s":"MAD ","cn":"Moroccan Dirhams"},{"n":"Mozambique","iso":"MZ","c":"MZN","s":"MZN ","cn":"Mozambican Meticals"},{"n":"Myanmar","iso":"MM","c":"MMK","s":"MMK ","cn":"Myanmar Kyats"},{"n":"Namibia","iso":"NA","c":"NAD","s":"NAD ","cn":"Namibian Dollars"},{"n":"Nepal","iso":"NP","c":"NPR","s":"Rs ","cn":"Nepalese Rupees"},{"n":"Netherlands","iso":"NL","c":"EUR","s":"€","cn":"Euros"},{"n":"New Zealand","iso":"NZ","c":"NZD","s":"NZ$","cn":"New Zealand Dollars"},{"n":"Nicaragua","iso":"NI","c":"NIO","s":"NIO ","cn":"Nicaraguan Cordobas"},{"n":"Nigeria","iso":"NG","c":"NGN","s":"NGN ","cn":"Nigerian Nairas"},{"n":"North Macedonia","iso":"MK","c":"MKD","s":"MKD ","cn":"North Macedonian Denars"},{"n":"Norway","iso":"NO","c":"NOK","s":"NOK ","cn":"Norwegian Kroner"},{"n":"Oman","iso":"OM","c":"OMR","s":"OMR ","cn":"Omani Rials"},{"n":"Pakistan","iso":"PK","c":"PKR","s":"Rs ","cn":"Pakistani Rupees"},{"n":"Panama","iso":"PA","c":"USD","s":"$","cn":"US Dollars"},{"n":"Papua New Guinea","iso":"PG","c":"PGK","s":"PGK ","cn":"Papua New Guinean Kinas"},{"n":"Paraguay","iso":"PY","c":"PYG","s":"PYG ","cn":"Paraguayan Guaranis"},{"n":"Peru","iso":"PE","c":"PEN","s":"PEN ","cn":"Peruvian Soles"},{"n":"Philippines","iso":"PH","c":"PHP","s":"₱","cn":"Philippine Pesos"},{"n":"Poland","iso":"PL","c":"PLN","s":"PLN ","cn":"Polish Zlotys"},{"n":"Portugal","iso":"PT","c":"EUR","s":"€","cn":"Euros"},{"n":"Puerto Rico","iso":"PR","c":"USD","s":"$","cn":"US Dollars"},{"n":"Qatar","iso":"QA","c":"QAR","s":"QAR ","cn":"Qatari Riyals"},{"n":"Romania","iso":"RO","c":"RON","s":"RON ","cn":"Romanian Lei"},{"n":"Russia","iso":"RU","c":"RUB","s":"₽","cn":"Russian Rubles"},{"n":"Rwanda","iso":"RW","c":"RWF","s":"RWF ","cn":"Rwandan Francs"},{"n":"Saudi Arabia","iso":"SA","c":"SAR","s":"SAR ","cn":"Saudi Riyals"},{"n":"Senegal","iso":"SN","c":"XOF","s":"XOF ","cn":"West African CFA Francs"},{"n":"Serbia","iso":"RS","c":"RSD","s":"RSD ","cn":"Serbian Dinars"},{"n":"Seychelles","iso":"SC","c":"SCR","s":"Rs ","cn":"Seychellois Rupees"},{"n":"Sierra Leone","iso":"SL","c":"SLE","s":"SLE ","cn":"Sierra Leonean Leones"},{"n":"Singapore","iso":"SG","c":"SGD","s":"S$","cn":"Singapore Dollars"},{"n":"Slovakia","iso":"SK","c":"EUR","s":"€","cn":"Euros"},{"n":"Slovenia","iso":"SI","c":"EUR","s":"€","cn":"Euros"},{"n":"Somalia","iso":"SO","c":"SOS","s":"SOS ","cn":"Somali Shillings"},{"n":"South Africa","iso":"ZA","c":"ZAR","s":"R ","cn":"South African Rands"},{"n":"South Korea","iso":"KR","c":"KRW","s":"₩","cn":"South Korean Won"},{"n":"Spain","iso":"ES","c":"EUR","s":"€","cn":"Euros"},{"n":"Sri Lanka","iso":"LK","c":"LKR","s":"Rs ","cn":"Sri Lankan Rupees"},{"n":"Sudan","iso":"SD","c":"SDG","s":"SDG ","cn":"Sudanese Pounds"},{"n":"Suriname","iso":"SR","c":"SRD","s":"SRD ","cn":"Surinamese Dollars"},{"n":"Sweden","iso":"SE","c":"SEK","s":"SEK ","cn":"Swedish Kronor"},{"n":"Switzerland","iso":"CH","c":"CHF","s":"CHF ","cn":"Swiss Francs"},{"n":"Syria","iso":"SY","c":"SYP","s":"SYP ","cn":"Syrian Pounds"},{"n":"Taiwan","iso":"TW","c":"TWD","s":"TWD ","cn":"Taiwan Dollars"},{"n":"Tajikistan","iso":"TJ","c":"TJS","s":"TJS ","cn":"Tajikistani Somonis"},{"n":"Tanzania","iso":"TZ","c":"TZS","s":"TZS ","cn":"Tanzanian Shillings"},{"n":"Thailand","iso":"TH","c":"THB","s":"฿","cn":"Thai Baht"},{"n":"Trinidad and Tobago","iso":"TT","c":"TTD","s":"TTD ","cn":"Trinidad and Tobago Dollars"},{"n":"Tunisia","iso":"TN","c":"TND","s":"TND ","cn":"Tunisian Dinars"},{"n":"Türkiye","iso":"TR","c":"TRY","s":"₺","cn":"Turkish Liras"},{"n":"Uganda","iso":"UG","c":"UGX","s":"UGX ","cn":"Ugandan Shillings"},{"n":"Ukraine","iso":"UA","c":"UAH","s":"₴","cn":"Ukrainian Hryvnias"},{"n":"United Kingdom","iso":"GB","c":"GBP","s":"£","cn":"British Pounds"},{"n":"United States","iso":"US","c":"USD","s":"$","cn":"US Dollars"},{"n":"Uruguay","iso":"UY","c":"UYU","s":"UYU ","cn":"Uruguayan Pesos"},{"n":"Uzbekistan","iso":"UZ","c":"UZS","s":"UZS ","cn":"Uzbekistani Soms"},{"n":"Venezuela","iso":"VE","c":"VES","s":"VES ","cn":"Venezuelan Bolivars"},{"n":"Vietnam","iso":"VN","c":"VND","s":"₫","cn":"Vietnamese Dongs"},{"n":"Yemen","iso":"YE","c":"YER","s":"YER ","cn":"Yemeni Rials"},{"n":"Zambia","iso":"ZM","c":"ZMW","s":"ZMW ","cn":"Zambian Kwachas"},{"n":"Zimbabwe","iso":"ZW","c":"ZWG","s":"ZWG ","cn":"Zimbabwe Golds"}];
+  var CITIES={'India':['Chennai','Mumbai','Delhi','Bengaluru','Hyderabad','Kolkata','Kochi','Coimbatore','Madurai','Ahmedabad','Pune','Jaipur','Lucknow','Thiruvananthapuram']};
+  var TZMAP={'Asia/Kolkata':'India','Asia/Calcutta':'India','Asia/Karachi':'Pakistan','Asia/Dhaka':'Bangladesh','Asia/Dacca':'Bangladesh','Asia/Colombo':'Sri Lanka','Asia/Kathmandu':'Nepal','Asia/Katmandu':'Nepal','Asia/Manila':'Philippines','Asia/Jakarta':'Indonesia','Asia/Singapore':'Singapore','Asia/Kuala_Lumpur':'Malaysia','Asia/Bangkok':'Thailand','Asia/Yangon':'Myanmar','Asia/Rangoon':'Myanmar','Asia/Jerusalem':'Israel','Asia/Tel_Aviv':'Israel','Asia/Ho_Chi_Minh':'Vietnam','Asia/Saigon':'Vietnam','Asia/Tokyo':'Japan','Asia/Shanghai':'China','Asia/Hong_Kong':'Hong Kong','Asia/Taipei':'Taiwan','Asia/Seoul':'South Korea','Asia/Riyadh':'Saudi Arabia','Asia/Qatar':'Qatar','Asia/Kuwait':'Kuwait','Asia/Muscat':'Oman','Asia/Bahrain':'Bahrain','Africa/Lagos':'Nigeria','Africa/Nairobi':'Kenya','Africa/Accra':'Ghana','Africa/Cairo':'Egypt','Africa/Addis_Ababa':'Ethiopia','Africa/Johannesburg':'South Africa','Europe/London':'United Kingdom','Europe/Berlin':'Germany','Europe/Paris':'France','Europe/Madrid':'Spain','Europe/Rome':'Italy','Europe/Amsterdam':'Netherlands','America/New_York':'United States','America/Chicago':'United States','America/Denver':'United States','America/Los_Angeles':'United States','America/Toronto':'Canada','America/Vancouver':'Canada','Australia/Sydney':'Australia','Australia/Perth':'Australia','Pacific/Auckland':'New Zealand'};
+  var TAGS={k24:['24K','Purest Gold'],k22:['22K','Most Bought'],k21:['21K','Popular Jewellery'],k18:['18K','Best for Diamond Jewellery'],k14:['14K','Hard-Wearing Everyday Gold']};
+  function $(i){return document.getElementById(i);}
+  function byName(n){for(var i=0;i<LOC_COUNTRIES.length;i++)if(LOC_COUNTRIES[i].n===n)return LOC_COUNTRIES[i];return null;}
+  function byIso(iso){for(var i=0;i<LOC_COUNTRIES.length;i++)if(LOC_COUNTRIES[i].iso===iso)return LOC_COUNTRIES[i];return null;}
+  function f2(n){return n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+  function f0(n){return n.toLocaleString('en-US',{maximumFractionDigits:0});}
+  function fmtN(v){if(!(v>0))return '\u2014';if(v>=1000)return Math.round(v).toLocaleString('en-US');return v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+  function fmtN0(v){if(!(v>0))return '\u2014';return Math.round(v).toLocaleString('en-US');}
+  function wLab(w){return w===1?'Per Gram':w===1000?'Per 1 kg':'Per '+w+' g';}
+  /* pure rate maths — spot USD/oz + FX (units per USD) -> per-gram rates */
+  function computeSpot(xau,xag,per){
+    var g=xau/TROY*per,s=xag/TROY*per;
+    return {k24:g,k22:g*22/24,k21:g*21/24,k18:g*18/24,k14:g*14/24,sv:s,sv925:s*0.925,src:'spot'};
+  }
+  function applyIndia(R0){
+    if(!R0||!cur||cur.n!=='India')return R0;
+    var G=window.GR;
+    if(G&&G.in24>0&&G.in22>0){
+      var ratio=G.in24/R0.k24;
+      if(ratio>0.9&&ratio<1.4){
+        return {k24:G.in24,k22:G.in22,k21:G.in24*21/24,k18:G.in24*18/24,k14:G.in24*14/24,sv:R0.sv,sv925:R0.sv925,src:'india'};
+      }
+    }
+    return R0;
+  }
+  function indiaOnly(){
+    var G=window.GR;
+    return {k24:G.in24,k22:G.in22,k21:G.in24*21/24,k18:G.in24*18/24,k14:G.in24*14/24,sv:0,sv925:0,src:'india'};
+  }
+  function valFor(R,key){
+    if(!R)return null;
+    if(R[key]!=null)return R[key];
+    var m=key.match(/^(k24|k22|k21|k18|k14|sv)x(\d+)$/);
+    if(m&&R[m[1]]!=null)return R[m[1]]*parseFloat(m[2]);
+    return null;
+  }
+  /* ---------- state ---------- */
+  var mode='dubai',cur=null,city='',R=null,locTs=0,CURK='k22',WG=1,WSV=1;
+  var dubaiSplit=$('dubaiSplit'),locSplit=$('locSplit'),locCountry=$('locCountry'),locCity=$('locCity'),locAuto=$('locAuto');
+  if(!dubaiSplit||!locSplit||!locCountry)return;
+  var h1l1=document.querySelector('#heroSec h1 .l1'),tagEl=document.querySelector('#heroSec .tagline'),freshTxt=$('freshTxt');
+  var origTitle=document.title,origH1=h1l1?h1l1.textContent:'',origTag=tagEl?tagEl.textContent:'';
+  var paneLive=[].slice.call(document.querySelectorAll('#pane-rates [data-live]'));
+  var paneSub=document.querySelector('#pane-rates .sub'),origSub=paneSub?paneSub.textContent:'';
+  var cardSubs=[].slice.call(document.querySelectorAll('#pane-rates .card .s'));
+  var cardSubOrig=cardSubs.map(function(e){return e.innerHTML;});
+  var locLab=$('locLab'),locValWrap=$('locValWrap'),locNote=$('locNote'),
+      locSilverLab=$('locSilverLab'),locSilverWrap=$('locSilverWrap'),locSv925=$('locSv925');
+  var locVals={k24:$('locV24'),k22:$('locV22'),k21:$('locV21'),k18:$('locV18'),k14:$('locV14')};
+  var locRows=[].slice.call(document.querySelectorAll('#locKaratList li[data-karat]'));
+  var locGoldChips=[].slice.call(document.querySelectorAll('#locGoldWtabs button[data-w]'));
+  var locSvChips=[].slice.call(document.querySelectorAll('#locSilverWtabs button[data-w]'));
+  /* ---------- Dubai restore (values always from window.GR, untouched) ---------- */
+  function dubaiFmt(el,v){
+    var f=el.getAttribute('data-fmt');
+    return f==='num'?f2(v):f==='aedg'?'AED '+f2(v)+' / gram':f==='aedc0'?'AED '+f0(v):'AED '+f2(v);
+  }
+  function dubaiFresh(){
+    if(!freshTxt)return;
+    var ts=window.GR_TS||0,boardDate=(window.GR_LABEL||'').replace('today, ','');
+    if(!ts){freshTxt.textContent='Updated '+boardDate;return;}
+    var s=Math.max(0,Math.round((Date.now()-ts)/1000));
+    var rel=s<45?'just now':(s<90?'1 min ago':(s<3600?Math.round(s/60)+' min ago':(s<5400?'1 hr ago':Math.round(s/3600)+' hr ago')));
+    freshTxt.textContent='Updated '+rel;
+  }
+  function restoreDubai(){
+    paneLive.forEach(function(el){
+      var G=window.GR;if(!G)return;
+      var base={k24:G.k24,k22:G.k22,k21:G.k21,k18:G.k18,k14:G.k14,sv:G.sv,sv925:G.sv925};
+      var key=el.getAttribute('data-live'),v=base[key];
+      if(v==null){var m=key.match(/^(k24|k22|k21|k18|k14|sv)x(\d+)$/);if(m)v=base[m[1]]*parseFloat(m[2]);}
+      if(v!=null)el.textContent=dubaiFmt(el,v);
+    });
+    cardSubs.forEach(function(e,i){e.innerHTML=cardSubOrig[i];});
+    if(paneSub)paneSub.textContent=origSub;
+    document.body.classList.remove('loc-mode');
+    if(h1l1)h1l1.textContent=origH1;
+    if(tagEl)tagEl.textContent=origTag;
+    document.title=origTitle;
+    dubaiSplit.style.display='';
+    locSplit.style.display='none';
+    dubaiFresh();
+  }
+  /* ---------- location rendering ---------- */
+  function locFmtEl(el,v){
+    if(!(v>0))return '\u2014';
+    var f=el.getAttribute('data-fmt');
+    if(f==='num')return fmtN(v);
+    if(f==='aedc0')return cur.s+fmtN0(v);
+    if(f==='aedg')return cur.s+fmtN(v)+' / gram';
+    return cur.s+fmtN(v);
+  }
+  function noteText(){
+    var pre=(R&&R.stale)?'Showing the last available rate \u00B7 ':'';
+    if(!R)return 'Loading the latest international spot price\u2026';
+    if(R.src==='india'){
+      return pre+'Published India jeweller board rate (Kochi \u00B7 GoldPricesIndia) \u00B7 import duty & GST included \u00B7 silver from the international spot price.'
+        +(city?' Jeweller prices in '+city+' may vary slightly.':'');
+    }
+    if(cur.n==='India')return pre+'Indicative rate from the international spot price \u00B7 India jeweller board rates (incl. duty & GST) are higher \u2014 see the Compare tab.';
+    return pre+'Indicative rate from the international spot price \u00B7 local jeweller prices in '+cur.n+' vary \u2014 duty, tax and making charges are extra.';
+  }
+  function tagText(){
+    if(R&&R.src==='india')return 'Today\u2019s published India gold rate \u2014 import duty & GST included \u2014 with spot-based silver, in Indian Rupees per gram.';
+    return 'Today\u2019s indicative gold & silver rate for '+cur.n+(city&&CITIES[cur.n]?' \u00B7 '+city:'')+' \u2014 from the international spot price, in '+cur.cn+' per gram.';
+  }
+  function locFresh(){
+    if(mode!=='loc'||!freshTxt)return;
+    if(!locTs){freshTxt.textContent='Loading\u2026';return;}
+    var s=Math.max(0,Math.round((Date.now()-locTs)/1000));
+    var rel=s<45?'just now':(s<90?'1 min ago':(s<3600?Math.round(s/60)+' min ago':(s<5400?'1 hr ago':Math.round(s/3600)+' hr ago')));
+    freshTxt.textContent=((R&&R.src==='india')?'Published rate':'Indicative rate')+' \u00B7 updated '+rel;
+  }
+  function renderLoc(){
+    if(!cur)return;
+    locLab.textContent=TAGS[CURK][0]+' Gold \u00B7 '+TAGS[CURK][1]+' \u00B7 '+wLab(WG);
+    locValWrap.textContent=R?cur.s+fmtN(R[CURK]*WG):'\u2014';
+    ['k24','k22','k21','k18','k14'].forEach(function(k){locVals[k].textContent=R?cur.s+fmtN(R[k]):'\u2014';});
+    locRows.forEach(function(r){var on=r.getAttribute('data-karat')===CURK;r.classList.toggle('is-sel',on);r.classList.toggle('hr-hot',on);r.setAttribute('aria-pressed',on?'true':'false');});
+    locGoldChips.forEach(function(b){var on=parseFloat(b.getAttribute('data-w'))===WG;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false');});
+    locSvChips.forEach(function(b){var on=parseFloat(b.getAttribute('data-w'))===WSV;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false');});
+    locSilverLab.textContent='Fine Silver 999 \u00B7 '+wLab(WSV);
+    locSilverWrap.textContent=(R&&R.sv>0)?cur.s+fmtN(R.sv*WSV):'\u2014';
+    locSv925.textContent=(R&&R.sv925>0)?cur.s+fmtN(R.sv925):'\u2014';
+    locNote.textContent=noteText();
+    if(tagEl)tagEl.textContent=tagText();
+    if(R)document.title=cur.n+' Gold Rate Today \u2014 '+cur.s+fmtN(R.k22)+' per gram (22K)';
+    locFresh();
+  }
+  function renderPane(){
+    paneLive.forEach(function(el){el.textContent=locFmtEl(el,valFor(R,el.getAttribute('data-live')));});
+    cardSubs.forEach(function(e,i){e.innerHTML=cardSubOrig[i].replace(/^AED/,cur.c);});
+    if(paneSub)paneSub.textContent=(R&&R.src==='india')
+      ?'The published India jeweller board rate in Indian Rupees per gram \u2014 import duty & GST included; silver is spot-based.'
+      :'Indicative '+cur.n+' rate in '+cur.cn+' per gram \u2014 from the international spot price; local jeweller prices vary.';
+  }
+  /* ---------- live spot + FX ---------- */
+  function fetchJSON(u){return fetch(u,{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();});}
+  function loadSpot(){
+    return Promise.all([fetchJSON('https://api.gold-api.com/price/XAU'),fetchJSON('https://api.gold-api.com/price/XAG')])
+      .then(function(a){
+        var x=parseFloat(a[0]&&a[0].price),s=parseFloat(a[1]&&a[1].price);
+        if(x>1000&&x<10000&&s>5&&s<150)return {xau:x,xag:s};
+        throw 0;
+      })
+      .catch(function(){
+        return Promise.all([
+          fetchJSON('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/xau.json'),
+          fetchJSON('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/xag.json')])
+          .then(function(a){
+            var x=parseFloat(a[0]&&a[0].xau&&a[0].xau.usd),s=parseFloat(a[1]&&a[1].xag&&a[1].xag.usd);
+            if(x>1000&&x<10000&&s>5&&s<150)return {xau:x,xag:s};
+            throw 0;
+          });
+      });
+  }
+  function loadFX(){
+    return fetchJSON('https://open.er-api.com/v6/latest/USD')
+      .then(function(j){if(j&&j.result==='success'&&j.rates&&j.rates.INR>0)return j.rates;throw 0;})
+      .catch(function(){return fetchJSON('https://api.exchangerate-api.com/v4/latest/USD')
+        .then(function(j){if(j&&j.rates&&j.rates.INR>0)return j.rates;throw 0;});})
+      .catch(function(){return fetchJSON('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json')
+        .then(function(j){var m={};Object.keys(j.usd||{}).forEach(function(k){m[k.toUpperCase()]=j.usd[k];});if(m.INR>0)return m;throw 0;});});
+  }
+  function saveCache(code,spot,fx){
+    try{localStorage.setItem('gold-loc-cache',JSON.stringify({ts:Date.now(),code:code,xau:spot.xau,xag:spot.xag,per:fx[code]}));}catch(e){}
+  }
+  function loadCache(code){
+    try{
+      var c=JSON.parse(localStorage.getItem('gold-loc-cache')||'null');
+      if(c&&c.code===code&&c.xau>0&&c.per>0&&(Date.now()-c.ts)<86400000)return c;
+    }catch(e){}
+    return null;
+  }
+  function loadAll(){
+    if(mode!=='loc'||!cur)return;
+    var code=cur.c;
+    Promise.all([loadSpot(),loadFX()]).then(function(a){
+      var per=a[1][code];
+      if(!(per>0))throw 0;
+      R=applyIndia(computeSpot(a[0].xau,a[0].xag,per));
+      locTs=Date.now();
+      saveCache(code,a[0],a[1]);
+      renderLoc();renderPane();
+    }).catch(function(){
+      var c=loadCache(code);
+      if(c){
+        R=applyIndia(computeSpot(c.xau,c.xag,c.per));
+        R.stale=true;locTs=c.ts;
+        renderLoc();renderPane();
+      }else if(cur.n==='India'&&window.GR&&window.GR.in24>0){
+        R=indiaOnly();locTs=window.GR_TS||Date.now();
+        renderLoc();renderPane();
+      }else{
+        R=null;renderLoc();
+      }
+    });
+  }
+  /* ---------- mode switching ---------- */
+  function saveChoice(){
+    try{localStorage.setItem('gold-loc',JSON.stringify({c:cur?cur.n:'AE',city:city||''}));}catch(e){}
+  }
+  function loadChoice(){
+    try{var j=JSON.parse(localStorage.getItem('gold-loc')||'null');if(j&&j.c)return j;}catch(e){}
+    return null;
+  }
+  function buildCity(){
+    var cities=CITIES[cur.n];
+    locCity.innerHTML='';
+    if(!cities){locCity.style.display='none';city='';return;}
+    cities.forEach(function(ct){var o=document.createElement('option');o.value=ct;o.textContent=ct;locCity.appendChild(o);});
+    if(!city||cities.indexOf(city)<0)city=cities[0];
+    locCity.value=city;
+    locCity.style.display='';
+  }
+  function enterLoc(country,cityv,save){
+    mode='loc';cur=country;city=cityv||'';
+    R=null;locTs=0;CURK='k22';WG=1;WSV=1;
+    locCountry.value=country.n;
+    buildCity();
+    document.body.classList.add('loc-mode');
+    if(h1l1)h1l1.textContent=country.n+' Gold';
+    document.title=country.n+' Gold Rate Today';
+    dubaiSplit.style.display='none';
+    locSplit.style.display='';
+    if(save)saveChoice();
+    renderLoc();
+    loadAll();
+  }
+  function exitDubai(save){
+    mode='dubai';cur=null;city='';R=null;locTs=0;
+    locCountry.value='AE';
+    locCity.style.display='none';
+    if(locAuto)locAuto.textContent='';
+    restoreDubai();
+    if(save)saveChoice();
+  }
+  /* ---------- selector ---------- */
+  var dubOpt=document.createElement('option');
+  dubOpt.value='AE';dubOpt.textContent='Dubai, UAE \u2014 Official Board Rate';
+  locCountry.appendChild(dubOpt);
+  LOC_COUNTRIES.forEach(function(c){
+    var o=document.createElement('option');o.value=c.n;o.textContent=c.n;locCountry.appendChild(o);
+  });
+  locCountry.value='AE';
+  locCountry.addEventListener('change',function(){
+    var v=locCountry.value;
+    if(locAuto)locAuto.textContent='';
+    if(v==='AE')exitDubai(true);
+    else{var c=byName(v);if(c)enterLoc(c,null,true);}
+  });
+  locCity.addEventListener('change',function(){
+    city=locCity.value;saveChoice();renderLoc();
+  });
+  locRows.forEach(function(r){
+    var key=r.getAttribute('data-karat');
+    r.addEventListener('click',function(){CURK=key;renderLoc();});
+    r.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();CURK=key;renderLoc();}});
+  });
+  locGoldChips.forEach(function(b){b.addEventListener('click',function(){WG=parseFloat(b.getAttribute('data-w'));renderLoc();});});
+  locSvChips.forEach(function(b){b.addEventListener('click',function(){WSV=parseFloat(b.getAttribute('data-w'));renderLoc();});});
+  /* ---------- refresh cadence: same 60s rhythm as the converter ---------- */
+  setInterval(function(){if(mode==='loc')loadAll();},60000);
+  setInterval(locFresh,30000);
+  /* ---------- initial choice: saved > geo > timezone > Dubai ---------- */
+  function detect(){
+    var settled=false;
+    function tzFallback(){
+      var t='';
+      try{t=Intl.DateTimeFormat().resolvedOptions().timeZone||'';}catch(e){}
+      var name=TZMAP[t];
+      var c=name?byName(name):null;
+      if(c){if(locAuto)locAuto.textContent='Auto-detected from your location';enterLoc(c,null,false);}
+      else exitDubai(false);
+    }
+    if(!window.fetch){tzFallback();return;}
+    var timer=setTimeout(function(){if(!settled){settled=true;tzFallback();}},2600);
+    fetch('https://api.country.is/',{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){
+      if(settled)return;settled=true;clearTimeout(timer);
+      var iso=j&&j.country;
+      if(iso==='AE'){exitDubai(false);return;}
+      var c=iso?byIso(iso):null;
+      if(c){if(locAuto)locAuto.textContent='Auto-detected from your location';enterLoc(c,null,false);}
+      else tzFallback();
+    }).catch(function(){
+      if(settled)return;settled=true;clearTimeout(timer);tzFallback();
+    });
+  }
+  var saved=loadChoice();
+  if(saved&&saved.c&&saved.c!=='AE'){
+    var sc=byName(saved.c);
+    if(sc)enterLoc(sc,saved.city||null,false);
+    else detect();
+  }else if(saved&&saved.c==='AE'){
+    exitDubai(false);
+  }else{
+    detect();
+  }
+})();
+
 </script>
 </body>
 </html>
