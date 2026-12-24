@@ -1085,7 +1085,7 @@ footer .advertise strong{color:var(--gold2)}
 (function(){
   var items=[
     '24K GOLD <b>AED 439.25</b> / g','22K GOLD <b>AED 406.75</b> / g','SILVER 999 <b>AED 5.04</b> / g',
-    'INDIA 22K <b>₹11,621</b> / g','PAKISTAN 22K <b>Rs 31,648</b> / g','SRI LANKA 22K <b>Rs 36,786</b> / g'
+    'INDIA 22K <b>₹11,620</b> / g','PAKISTAN 22K <b>Rs 31,648</b> / g','SRI LANKA 22K <b>Rs 36,786</b> / g'
   ];
   var half=items.map(function(t){return '<span>'+t+' &nbsp;<i>◆</i></span>';}).join('');
   document.getElementById('tickerTrack').innerHTML=half+half;
@@ -1324,7 +1324,7 @@ calc();
 /* ---------- compare with your country (search only) ---------- */
 (function(){
   var SPECIAL=[
-    {name:'India',sym:'\u20B9',r24:12677,r22:11621,fx:25.2913,note:'Kochi jeweller board rate (GoldPricesIndia) \u00B7 incl. duty & GST \u00B7 24 Dec 2026'},
+    {name:'India',sym:'\u20B9',r24:12676,r22:11620,fx:25.2913,note:'Kochi jeweller board rate (GoldPricesIndia) \u00B7 incl. duty & GST \u00B7 24 Dec 2026'},
     {name:'Pakistan',sym:'Rs ',r24:34526,r22:31648,fx:75.3374,note:'Karachi Sarafa board rate (indicative)'},
     {name:'Sri Lanka',sym:'Rs ',r24:40159,r22:36786,fx:90.7185,note:'Indicative local market rate'}
   ];
@@ -1522,9 +1522,9 @@ calc();
    SNAP.spot24/spot22 are kept solely as the compare section's world-spot
    reference values.) */
 (function(){
-  var SNAP={k24:438.75,k22:406.25,k21:389.50,k18:334.00,k14:260.50,sv:5.00,sv925:4.63,spot24:430.41,spot22:398.53,pk24:434.75,pk22:402.50,pk21:386.00,pk18:330.75,pk14:258.00,psv:4.93,pdate:'24 Dec 2026'};
+  var SNAP={k24:438.75,k22:406.25,k21:389.50,k18:334.00,k14:260.50,sv:5.00,sv925:4.63,spot24:430.51,spot22:398.62,pk24:434.75,pk22:402.50,pk21:386.00,pk18:330.75,pk14:258.00,psv:4.93,pdate:'24 Dec 2026'};
   window.GR={live:false,k24:SNAP.k24,k22:SNAP.k22,k21:SNAP.k21,k18:SNAP.k18,k14:SNAP.k14,sv:SNAP.sv,sv925:SNAP.sv925,spot24:SNAP.spot24,spot22:SNAP.spot22,pk24:SNAP.pk24||0,pk22:SNAP.pk22||0,pk21:SNAP.pk21||0,pk18:SNAP.pk18||0,pk14:SNAP.pk14||0,psv:SNAP.psv||0,factor:1};
-  window.GR_LABEL='today, 24 Dec 2026';window.GR_TS=1798089693244;
+  window.GR_LABEL='today, 24 Dec 2026';window.GR_TS=1798090713281;
   function f2(n){return n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
   function f0(n){return n.toLocaleString('en-US',{maximumFractionDigits:0});}
   function setLive(key,v){
@@ -1555,7 +1555,7 @@ calc();
     function chgH(cur,prev){if(!(prev>0))return '';var dv=Math.round((cur-prev)*100)/100;if(!dv)return '';return ' <span class="'+(dv>0?'tk-up':'tk-dn')+'">'+(dv>0?'\u25B2 +':'\u25BC \u2212')+Math.abs(dv).toFixed(2)+'</span>';}
     var tt=document.getElementById('tickerTrack');
     if(tt){var f=G.factor;
-      var items=['24K GOLD <b>AED '+f2(G.k24)+'</b> / g'+chgH(G.k24,G.pk24),'22K GOLD <b>AED '+f2(G.k22)+'</b> / g'+chgH(G.k22,G.pk22),'SILVER 999 <b>AED '+f2(G.sv)+'</b> / g','INDIA 22K <b>\u20B9'+Math.round(11621*f).toLocaleString('en-US')+'</b> / g','PAKISTAN 22K <b>Rs '+Math.round(31648*f).toLocaleString('en-US')+'</b> / g','SRI LANKA 22K <b>Rs '+Math.round(36786*f).toLocaleString('en-US')+'</b> / g'];
+      var items=['24K GOLD <b>AED '+f2(G.k24)+'</b> / g'+chgH(G.k24,G.pk24),'22K GOLD <b>AED '+f2(G.k22)+'</b> / g'+chgH(G.k22,G.pk22),'SILVER 999 <b>AED '+f2(G.sv)+'</b> / g','INDIA 22K <b>\u20B9'+Math.round(11620*f).toLocaleString('en-US')+'</b> / g','PAKISTAN 22K <b>Rs '+Math.round(31648*f).toLocaleString('en-US')+'</b> / g','SRI LANKA 22K <b>Rs '+Math.round(36786*f).toLocaleString('en-US')+'</b> / g'];
       var half=items.map(function(t){return '<span>'+t+' &nbsp;<i>\u25C6</i></span>';}).join('');
       tt.innerHTML=half+half;}
     document.querySelectorAll('[data-svmult]').forEach(function(e){e.textContent='AED '+f2(G.sv*parseFloat(e.getAttribute('data-svmult')));});
@@ -2249,7 +2249,8 @@ footer .advertise{margin-top:20px;padding:24px 22px 20px;text-align:center;borde
 body{overflow-x:clip}
 #installBar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:80;display:flex;align-items:center;gap:10px;background:#171009;border:1px solid var(--gold);border-radius:14px;padding:10px 12px;box-shadow:0 8px 28px rgba(0,0,0,.5)}
 #installBar[hidden]{display:none}
-#installBar .ib-text{flex:1;font-size:.86rem;line-height:1.35;color:var(--ink)}
+#installBar .ib-disc{flex:none;width:38px;height:38px;border-radius:50%;border:2px solid var(--gold);display:flex;align-items:center;justify-content:center}
+#installBar .ib-text{flex:1;font-size:.95rem;line-height:1.35;color:var(--ink)}
 #installBar .ib-text b{color:var(--gold2)}
 #installBtn{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#171106;border:0;border-radius:99px;padding:9px 18px;font-weight:700;font-size:.9rem;cursor:pointer;min-height:40px}
 #installClose{background:transparent;border:0;color:#b8a888;font-size:1.05rem;cursor:pointer;padding:6px 8px;min-height:40px}
@@ -2402,6 +2403,7 @@ body{overflow-x:clip}
 })();
 </script>
 <div id="installBar" hidden>
+  <span class="ib-disc"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5" fill="none" stroke="#cfa14f" stroke-width="1.8"/><line x1="10.5" y1="18.6" x2="13.5" y2="18.6" stroke="#cfa14f" stroke-width="1.8" stroke-linecap="round"/></svg></span>
   <div class="ib-text" id="installText"><b>Get the Gold Rate app</b> — one tap, no Play Store</div>
   <button type="button" id="installBtn">Install</button>
   <button type="button" id="installClose" aria-label="Dismiss">✕</button>
