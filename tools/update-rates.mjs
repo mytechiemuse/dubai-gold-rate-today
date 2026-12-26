@@ -272,9 +272,9 @@ async function main() {
   };
   rep(/var SNAP=\{[^}]*\};/, newSnap, 'SNAP block');
   rep(/window\.GR_LABEL='today, \d{1,2} [A-Z][a-z]{2} \d{4}';(window\.GR_TS=\d+;)?/, `window.GR_LABEL='today, ${D.short}';window.GR_TS=${Date.now()};`, 'GR_LABEL + GR_TS');
-  rep(/<title>[\s\S]*?<\/title>/, `<title>Dubai Gold Rate Today \u2014 22K AED ${f2(k22)}, 24K AED ${f2(k24)} per Gram (${D.short})</title>`, 'title');
+  rep(/<title>[\s\S]*?<\/title>/, `<title>Dubai Gold Rate Today \u2014 24K AED ${f2(k24)}/g (${D.short})</title>`, 'title');
   rep(/<meta name="description" content="[^"]*">/,
-    `<meta name="description" content="Dubai gold rate today, ${D.long}: 24K AED ${f2(k24)}/g, 22K AED ${f2(k22)}/g, 21K AED ${f2(k21)}/g, 18K AED ${f2(k18)}/g. Silver AED ${f2(sv)}/g. Compare the gold rate in 158 countries with Dubai, plus a making-charge calculator and currency converter.">`, 'meta description');
+    `<meta name="description" content="Dubai gold rate today (${D.short}): 24K AED ${f2(k24)}/g, 22K AED ${f2(k22)}/g, silver AED ${f2(sv)}/g. Compare in 158 countries, making-charge calculator & converter.">`, 'meta description');
   rep(/<meta property="og:title" content="[^"]*">/,
     `<meta property="og:title" content="Dubai Gold Rate Today \u2014 22K AED ${f2(k22)}/g">`, 'og:title');
   /* The hero rateNote paragraph was removed by the owner, so this
