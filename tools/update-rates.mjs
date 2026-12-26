@@ -13,6 +13,15 @@
  *      estimates drift away from the board jewellers actually charge.
  *      SNAP.spot24/spot22 (the current spot-derived raw values) are kept
  *      solely as the compare section's world-spot reference values.
+ *      The same board values are ALSO rewritten into every seeded rate
+ *      printed in the static HTML — the hero strip and big price cards
+ *      (data-live elements), the Jewellery Calculator karat <option>s,
+ *      the ticker lines, the calculator's RATES table and the location
+ *      mode's DUBAI22/DUBAI24/DUBAIK fallbacks — because search engines
+ *      and no-JS views read those literals before any script runs
+ *      (they were found stale on 2026-12-26, still showing the previous
+ *      day's board while SNAP was current). This robot owns every rate
+ *      in the page; no printed Dubai rate may come from anywhere else.
  *      FALLBACK: if the DJG page cannot be fetched or parsed sanely, the
  *      previous method is used — live international spot
  *      (api.gold-api.com; backup: the fawazahmed0 currency dataset) at the
@@ -297,6 +306,43 @@ async function main() {
     `On ${D.long}, the Dubai gold rate is AED ${f2(k24)} per gram for 24K, AED ${f2(k22)} for 22K, AED ${f2(k21)} for 21K and AED ${f2(k18)} for 18K`, 'JSON-LD FAQ 1');
   repOpt(/22K gold in Dubai is AED [\d.]+ per gram on \d{1,2} \w+ \d{4}\./,
     `22K gold in Dubai is AED ${f2(k22)} per gram on ${D.long}.`, 'JSON-LD FAQ 2');
+
+  /* ---- 1b) seeded rate spots: this robot owns EVERY rate printed in
+     the static HTML, not only the SNAP block. The hero strip, the big
+     price cards, the Jewellery Calculator <option>s, the ticker, the
+     calculator's RATES table and the location mode's Dubai fallbacks
+     all carry literal seeded values — the first thing search engines
+     and no-JS views read — so each run rewrites them from the same
+     board fetch. (Found stale 2026-12-26: the seeds still showed the
+     previous day's board while SNAP was already current.) ---- */
+  const seedVal = { k24, k22, k21, k18, k14, sv, sv925 };
+  const repAll = (re, to, what) => {
+    if (!(out.match(re) || []).length) fail('seed pattern not found for ' + what + ' — page structure changed, refusing to guess.');
+    out = out.replace(re, to);
+  };
+  for (const key of Object.keys(seedVal)) {
+    repAll(new RegExp(`(data-live="${key}" data-fmt="aed">AED )[\\d.]+`, 'g'),
+      (m, p1) => p1 + f2(seedVal[key]), 'data-live ' + key + ' (aed)');
+    if (key !== 'sv925') { /* sv925 has no num-format element */
+      repAll(new RegExp(`(data-live="${key}" data-fmt="num">)[\\d.]+`, 'g'),
+        (m, p1) => p1 + f2(seedVal[key]), 'data-live ' + key + ' (num)');
+    }
+  }
+  for (const [label, key] of [['24K', 'k24'], ['22K', 'k22'], ['21K', 'k21'], ['18K', 'k18'], ['14K', 'k14']]) {
+    repAll(new RegExp(`(<option value=")[\\d.]+("(?: selected)?>${label} \u2014 AED )[\\d.]+`, 'g'),
+      (m, p1, p2) => p1 + f2(seedVal[key]) + p2 + f2(seedVal[key]), 'calculator option ' + label);
+  }
+  repAll(/('24K GOLD <b>AED )[\d.]+(<\/b>)/g, (m, p1, p2) => p1 + f2(k24) + p2, 'ticker 24K');
+  repAll(/('22K GOLD <b>AED )[\d.]+(<\/b>)/g, (m, p1, p2) => p1 + f2(k22) + p2, 'ticker 22K');
+  repAll(/('SILVER 999 <b>AED )[\d.]+(<\/b>)/g, (m, p1, p2) => p1 + f2(sv) + p2, 'ticker silver');
+  repAll(/(var RATES=\{w:\[[^\]]*\],k:\[)[\d.,]+(\]\};)/,
+    (m, p1, p2) => p1 + [k24, k22, k21, k18].map(f2).join(',') + p2, 'calculator RATES table');
+  repAll(/(function DUBAI22\(\)\{return window\.GR\?window\.GR\.k22:)[\d.]+(;\})/,
+    (m, p1, p2) => p1 + f2(k22) + p2, 'DUBAI22 fallback');
+  repAll(/(function DUBAI24\(\)\{return window\.GR\?window\.GR\.k24:)[\d.]+(;\})/,
+    (m, p1, p2) => p1 + f2(k24) + p2, 'DUBAI24 fallback');
+  repAll(/(function DUBAIK\(k\)\{return window\.GR\?window\.GR\[k\]:\(\{)k24:[\d.]+,k22:[\d.]+,k21:[\d.]+,k18:[\d.]+(\}\)\[k\];\})/,
+    (m, p1, p2) => p1 + `k24:${f2(k24)},k22:${f2(k22)},k21:${f2(k21)},k18:${f2(k18)}` + p2, 'DUBAIK fallback');
 
   /* ---- 2) mid-market FX for the hero currency strip ---- */
   const xrM = out.match(/\/\*XRATES-BEGIN\*\/([\s\S]*?)\/\*XRATES-END\*\//);
