@@ -1034,6 +1034,11 @@ body.loc-mode [data-chg]{display:none!important}
  box-shadow:0 10px 24px rgba(207,161,79,.35);transition:all .18s;white-space:nowrap}
 .sb-btn:hover{filter:brightness(1.07);transform:translateY(-1px)}
 .sb-btn:disabled{opacity:.6;cursor:wait;transform:none}
+.wa-btn{display:block;text-align:center;font:800 15px var(--sans);padding:14px 24px;border-radius:8px;
+ border:1px solid #1faa55;background:linear-gradient(180deg,#2be07a,#1eb856);color:#06280f;cursor:pointer;
+ box-shadow:0 10px 24px rgba(30,184,86,.30);transition:all .18s;text-decoration:none;margin:14px 0 4px}
+.wa-btn:hover{filter:brightness(1.07);transform:translateY(-1px)}
+.sm-or{text-align:center;color:var(--mut);font-weight:700;font-size:12.5px;letter-spacing:.08em;margin:12px 0 2px}
 .pane-jump{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 18px}
 .pj-btn{font:700 14px var(--sans);text-decoration:none;color:var(--gold2);padding:10px 18px;border-radius:6px;
  border:1px solid var(--line);background:linear-gradient(180deg,rgba(46,33,16,.85),rgba(22,15,7,.9));transition:all .18s}
@@ -1790,8 +1795,10 @@ calc();
 <div class="sm-backdrop" data-close></div>
 <div class="sm-card">
 <button type="button" class="sm-close" data-close aria-label="Close">&times;</button>
-<h2 id="subTitle">Get the daily <span class="gold">gold rate</span> by email</h2>
-<p class="sub">Sign in with your name and email address. We will send the Dubai board rate to your inbox every morning — free, and you can stop any time simply by replying to any of our emails.</p>
+<h2 id="subTitle">Get the daily <span class="gold">gold rate</span> — your choice</h2>
+<p class="sub">Follow our WhatsApp channel for the daily Dubai board rate — no name, no email, no number shared, and you can leave any time. Or get it by email every morning, free, and stop any time by replying STOP.</p>
+<a class="wa-btn" href="https://whatsapp.com/channel/0029VbEH6jj9xVJXB3oFZI08" target="_blank" rel="noopener">Get Daily Rates on WhatsApp</a>
+<p class="sm-or">— OR BY EMAIL —</p>
 <form id="subForm" novalidate>
 <label class="sm-lab">Your name<input type="text" name="name" id="subName" autocomplete="name" placeholder="e.g. Ahmed Khan" required></label>
 <label class="sm-lab">Email address<input type="email" name="email" id="subEmail" autocomplete="email" placeholder="you@example.com" required></label>
