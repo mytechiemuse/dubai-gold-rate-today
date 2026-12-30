@@ -644,12 +644,24 @@ footer .advertise strong{color:var(--gold2)}
 </a>
 
 <div class="top-actions">
+<button type="button" class="ta-btn menu-btn" id="menuBtn" aria-expanded="false" aria-controls="tabbar" aria-label="Open menu"><span class="mb-bars" aria-hidden="true"><i></i><i></i><i></i></span>Menu</button>
 <button type="button" class="ta-btn ta-signin js-subscribe">Sign in</button>
 <button type="button" class="ta-btn js-contact">Contact</button>
 <button type="button" class="ta-btn ta-gold js-advertise">Advertise</button>
 </div>
 </header>
-<nav class="tabbar" id="tabbar" aria-label="Page sections">
+<style id="navmenu-css">
+/* Hamburger navigation (owner spec 2026-12-30): the section tabs live in a
+   drop-down panel that stays CLOSED by default so the gold rates are the
+   first thing on screen, undisturbed; the Menu button in the header opens
+   it, and choosing a section closes it again. */
+#tabbar[hidden]{display:none!important}
+#menuBtn{display:inline-flex!important;align-items:center;justify-content:center;gap:8px;line-height:1}
+.mb-bars{display:inline-flex;flex-direction:column;justify-content:center;gap:3px;width:15px;flex:none}
+.mb-bars i{display:block;height:2px;border-radius:2px;background:currentColor}
+.menu-btn[aria-expanded="true"]{background:linear-gradient(180deg,var(--gold3),var(--gold2) 55%,var(--gold));color:#241806;border-color:var(--gold2);box-shadow:0 6px 16px rgba(0,0,0,.4),inset 0 1px 0 #fff}
+</style>
+<nav class="tabbar" id="tabbar" aria-label="Page sections" hidden>
 <button type="button" class="tabbtn active" data-pane="pane-home" aria-selected="true">Home</button>
 <button type="button" class="tabbtn" data-pane="pane-rates" aria-selected="false">Gold Rates</button>
 <button type="button" class="tabbtn" data-pane="pane-chart" aria-selected="false">Price Chart</button>
@@ -657,6 +669,33 @@ footer .advertise strong{color:var(--gold2)}
 <button type="button" class="tabbtn" data-pane="pane-compare" aria-selected="false">Compare Countries</button>
 <button type="button" class="tabbtn" data-pane="pane-calc" aria-selected="false">Jewellery Calculator</button>
 </nav>
+<script>
+/* Hamburger menu toggle (owner spec 2026-12-30): the tab panel is closed
+   by default; Menu opens it downward, choosing a section / Esc / a tap
+   anywhere outside the sticky header closes it again. */
+(function(){
+  var btn=document.getElementById('menuBtn'),bar=document.getElementById('tabbar');
+  if(!btn||!bar)return;
+  function setOpen(open){
+    bar.hidden=!open;
+    btn.setAttribute('aria-expanded',open?'true':'false');
+    btn.setAttribute('aria-label',open?'Close menu':'Open menu');
+    /* the sticky header's height changed - let the --headh measurer re-run */
+    try{window.dispatchEvent(new Event('resize'));}catch(e){}
+  }
+  btn.addEventListener('click',function(){setOpen(bar.hidden);});
+  bar.addEventListener('click',function(e){
+    var b=e.target&&e.target.closest?e.target.closest('.tabbtn'):null;
+    if(b)setOpen(false);
+  });
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!bar.hidden)setOpen(false);});
+  document.addEventListener('click',function(e){
+    if(bar.hidden)return;
+    var stick=document.querySelector('.headstick');
+    if(stick&&!stick.contains(e.target))setOpen(false);
+  });
+})();
+</script>
 </div>
 
 <div class="ticker" aria-hidden="true">
