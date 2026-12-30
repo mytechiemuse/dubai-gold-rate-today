@@ -2899,6 +2899,11 @@ if(/Android/.test(ua)) return "Tap the \u22ee menu in Chrome and choose 'Install
   LOC_COUNTRIES.forEach(function(c){
     var o=document.createElement('option');o.value=c.n;o.textContent=c.n;locCountry.appendChild(o);
   });
+  var uaeOpt=document.createElement('option');
+  uaeOpt.value='AE';uaeOpt.textContent='United Arab Emirates';
+  var ukOpt=null;
+  for(var oi=0;oi<locCountry.options.length;oi++){if(locCountry.options[oi].textContent==='United Kingdom'){ukOpt=locCountry.options[oi];break;}}
+  if(ukOpt)locCountry.insertBefore(uaeOpt,ukOpt);else locCountry.appendChild(uaeOpt);
   locCountry.value='AE';
   locCountry.addEventListener('change',function(){
     var v=locCountry.value;
