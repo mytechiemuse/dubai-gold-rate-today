@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://mytechiemuse.github.io/dubai-gold-rate-today/sitemap.xml
+Sitemap: https://worldgoldratetoday.com/sitemap.xml

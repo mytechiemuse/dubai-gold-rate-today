@@ -1,4 +1,4 @@
-/* Dubai Gold Rate Today — service worker (gold-v16)
+/* Dubai Gold Rate Today — service worker (gold-v17)
    Rates must never get stuck stale: the document is NETWORK-FIRST
    (the fresh page with the latest board rates wins whenever online;
    the cache is only an offline fallback showing the last-seen rates).
@@ -7,7 +7,7 @@
    network and is never intercepted. */
 'use strict';
 
-var CACHE = 'gold-v16';
+var CACHE = 'gold-v17';
 var CORE = [
   './',
   './index.html',
