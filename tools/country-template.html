@@ -163,14 +163,17 @@ html[data-theme="light"] .hb-val{color:#8a6a2f}
 .occ-x{position:absolute;top:50%;right:10px;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:1px solid rgba(207,161,79,.5);background:rgba(10,6,2,.55);color:#f7e7bb;font-size:19px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:3}
 @media(max-width:640px){.occ-in{gap:8px;padding:8px 58px 8px 14px;min-height:78px}.occ-lock{gap:9px}.occ-txt{min-width:0}.occ-h{font-size:24px}.occ-year{font-size:30px;flex:none}.occ-l{font-size:11.5px}}
 @media(prefers-reduced-motion:reduce){.occ-glow,.occ-year{animation:none}}
-/* ===== Today vs Yesterday tables (v28) ===== */
+/* ===== Today vs Yesterday — one tabbed card (v30) ===== */
 .ytwrap{margin:26px 0 0}
 .yt-h{font-family:var(--display);font-weight:800;font-size:21px;text-transform:uppercase;letter-spacing:.04em;color:var(--gold3);margin:0 0 6px}
 .yt-note{color:var(--mut);font-size:14.5px;line-height:1.55;margin:0 0 14px;max-width:72ch}
-.yt-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-@media(max-width:760px){.yt-grid{grid-template-columns:1fr}}
 .yt-card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:14px;padding:16px 18px 10px}
-.yt-card h3{font-family:var(--display);font-weight:800;font-size:17px;color:var(--gold2);margin:0 0 6px;letter-spacing:.04em}
+.yt-tabs{display:flex;flex-wrap:nowrap;gap:6px;margin:0 0 8px}
+.yt-tab{flex:1 1 0;min-width:0;appearance:none;-webkit-appearance:none;border:1px solid var(--line);background:rgba(207,161,79,.06);color:var(--mut);font:800 14px var(--sans);letter-spacing:.04em;padding:10px 2px;border-radius:10px;cursor:pointer;white-space:nowrap;text-align:center;transition:background .15s ease,color .15s ease,border-color .15s ease}
+.yt-tab:hover{color:var(--gold2);border-color:var(--gold)}
+.yt-tab.is-on{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#221806;border-color:transparent;box-shadow:0 3px 12px rgba(207,161,79,.35)}
+.yt-tab:focus-visible{outline:2px solid var(--gold3);outline-offset:2px}
+.yt-panel[hidden]{display:none}
 table.yt{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 table.yt th{font:700 11px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--mut);text-align:right;padding:8px 6px;border-bottom:1px solid var(--line)}
 table.yt th:first-child{text-align:left}
@@ -180,7 +183,7 @@ table.yt tr:last-child td{border-bottom:none}
 .yt-up{color:#5fd06a;font-weight:800;white-space:nowrap}
 .yt-dn{color:#ff7d6e;font-weight:800;white-space:nowrap}
 .yt-flat{color:var(--mut);font-weight:700}
-@media(max-width:560px){table.yt td{font-size:14px;padding:10px 5px}table.yt th{padding:8px 5px}}
+@media(max-width:560px){table.yt td{font-size:14px;padding:10px 5px}table.yt th{padding:8px 5px}.yt-tab{font-size:12.5px;padding:9px 1px;letter-spacing:.02em}}
 html[data-theme="light"] .yt-up{color:#177245}
 html[data-theme="light"] .yt-dn{color:#c22e22}
 </style>

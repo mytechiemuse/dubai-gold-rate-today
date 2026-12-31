@@ -69,8 +69,9 @@
  *      day-change chip (hidden until a previous day exists; nothing is
  *      invented). The wg-data snapshot stores the FULL per-karat
  *      per-gram values (k24/k22/k21/k18/sv), and every page — homepage
- *      included (section 1e) — renders simple "Today vs Yesterday"
- *      tables per karat from the rolled snapshot: a karat's table
+ *      included (section 1e) — renders the "Today vs Yesterday"
+ *      tabbed card (one table per karat, inside its tab panel) from
+ *      the rolled snapshot: a karat's table
  *      appears only when a real previous-day value exists for it, and
  *      until then a "starts tomorrow" note shows instead. Nothing is
  *      ever fabricated. The sitemap's <lastmod> is refreshed to today. On
@@ -390,8 +391,9 @@ async function main() {
     } else console.error('NOTE: optional pattern skipped (todayMove strip).');
   }
 
-  /* ---- 1e) "Today vs Yesterday" tables (homepage): one simple table
-     per karat (24K/22K/21K/18K + silver), rows 1 g / 8 g / 10 g, baked
+  /* ---- 1e) "Today vs Yesterday" (homepage): ONE tabbed card —
+     tabs 24K/22K/21K/18K/Silver in a single row, one simple table
+     per karat inside its own tab panel (rows 1 g / 8 g / 10 g), baked
      from the same board (k*) and previous-day board (pk*) as the strip
      above \u2014 real recorded values only, change computed from the
      rounded displayed values so the maths adds up on the page. The
@@ -402,12 +404,12 @@ async function main() {
   {
     const aedFmt = (v) => 'AED ' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const ytW = [[1, '1 gram'], [8, '8 grams'], [10, '10 grams']];
-    let ytCards = '';
+    const ytEntries = [];
     for (const [lab, cur, prev] of [['24K', k24, pk.k24], ['22K', k22, pk.k22], ['21K', k21, pk.k21], ['18K', k18, pk.k18]]) {
-      ytCards += wgYtCard(lab + ' Gold', ytW, cur, prev, aedFmt, r2);
+      ytEntries.push({ key: lab.toLowerCase(), label: lab, table: wgYtTable(ytW, cur, prev, aedFmt, r2) });
     }
-    ytCards += wgYtCard('Silver', ytW, sv, pk.sv, aedFmt, r2);
-    const ytHtml = '<!--YT-BEGIN-->' + wgYtWrap(ytCards, 'Dubai Jewellery Group board rates: today side by side with yesterday\u2019s closing board, so anyone can see at a glance whether gold went up or down \u2014 and by how much.') + '<!--YT-END-->';
+    ytEntries.push({ key: 'silver', label: 'Silver', table: wgYtTable(ytW, sv, pk.sv, aedFmt, r2) });
+    const ytHtml = '<!--YT-BEGIN-->' + wgYtSection(ytEntries, 'Dubai Jewellery Group board rates: today side by side with yesterday\u2019s closing board, so anyone can see at a glance whether gold went up or down \u2014 and by how much.') + '<!--YT-END-->';
     if (/<!--YT-BEGIN-->[\s\S]*?<!--YT-END-->/.test(out)) {
       out = out.replace(/<!--YT-BEGIN-->[\s\S]*?<!--YT-END-->/, ytHtml);
     } else console.error('NOTE: optional pattern skipped (YT tables).');
@@ -580,14 +582,19 @@ function wgChip(cur, prev, fmtD) {
   if (!dv) return '';
   return ' <span class="chip ' + (dv > 0 ? 'up' : 'dn') + '" title="Change since the previous day, per gram">' + (dv > 0 ? '\u25B2 +' : '\u25BC \u2212') + fmtD(Math.abs(dv)) + '</span>';
 }
-/* ---- "Today vs Yesterday" tables (v28) ----
-   One simple table per karat: Weight | Today | Yesterday | Change,
-   in plain words and big type, so anyone can read it at a glance.
-   A card renders ONLY when a real previous-day per-gram value exists
-   for that karat — otherwise the section falls back to a "starts
+/* ---- "Today vs Yesterday" (v28 tables; v30: ONE tabbed card) ----
+   One card with a tab strip in a single row — 24K · 22K · 21K · 18K ·
+   Silver — and one panel per karat holding its simple table:
+   Weight | Today | Yesterday | Change, in plain words and big type,
+   so anyone can read it at a glance. Clicking a tab shows ONLY that
+   karat's table; each table exists exactly once, inside its panel.
+   A karat's tab renders ONLY when a real previous-day per-gram value
+   exists for it — otherwise the section falls back to a "starts
    tomorrow" note. Change is computed from the ROUNDED displayed
-   values, so the visible maths always adds up exactly. */
-function wgYtCard(head, weights, curPer, prevPer, fmt, rnd) {
+   values, so the visible maths always adds up exactly. The tab
+   behaviour ships as a small inline script inside the block, so the
+   block stays self-contained wherever the robot writes it. */
+function wgYtTable(weights, curPer, prevPer, fmt, rnd) {
   if (!(prevPer > 0) || !(curPer > 0)) return '';
   let rows = '';
   for (const [w, lab] of weights) {
@@ -597,11 +604,15 @@ function wgYtCard(head, weights, curPer, prevPer, fmt, rnd) {
       : '<span class="yt-flat">\u2014</span>';
     rows += '<tr><td>' + lab + '</td><td>' + fmt(t) + '</td><td>' + fmt(y) + '</td><td>' + chg + '</td></tr>';
   }
-  return '<div class="yt-card"><h3>' + head + '</h3><table class="yt"><thead><tr><th>Weight</th><th>Today</th><th>Yesterday</th><th>Change</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+  return '<table class="yt"><thead><tr><th>Weight</th><th>Today</th><th>Yesterday</th><th>Change</th></tr></thead><tbody>' + rows + '</tbody></table>';
 }
-function wgYtWrap(cards, note) {
-  if (!cards) return '<section class="ytwrap" aria-label="Rates today versus yesterday"><h2 class="yt-h">Today vs Yesterday</h2><p class="yt-note">We record each day\u2019s rates as they happen \u2014 the Today vs Yesterday tables start here tomorrow, with real recorded rates only.</p></section>';
-  return '<section class="ytwrap" aria-label="Rates today versus yesterday"><h2 class="yt-h">Today vs Yesterday</h2>' + (note ? '<p class="yt-note">' + note + '</p>' : '') + '<div class="yt-grid">' + cards + '</div></section>';
+const WG_YT_SCRIPT = '<script>(function(){var s=document.currentScript;var sec=s&&s.closest?s.closest(".ytwrap"):null;if(!sec||sec.getAttribute("data-wgyt-wired"))return;sec.setAttribute("data-wgyt-wired","1");var tabs=Array.prototype.slice.call(sec.querySelectorAll("[data-wgyt-tab]"));var panels={};Array.prototype.forEach.call(sec.querySelectorAll("[data-wgyt-panel]"),function(p){panels[p.getAttribute("data-wgyt-panel")]=p;});function show(btn,focus){tabs.forEach(function(t){var on=t===btn;t.classList.toggle("is-on",on);t.setAttribute("aria-selected",on?"true":"false");t.tabIndex=on?0:-1;var p=panels[t.getAttribute("data-wgyt-tab")];if(p)p.hidden=!on;});if(focus)btn.focus();}tabs.forEach(function(t,i){t.addEventListener("click",function(){show(t,false);});t.addEventListener("keydown",function(e){var n=null;if(e.key==="ArrowRight"||e.key==="ArrowDown")n=tabs[(i+1)%tabs.length];else if(e.key==="ArrowLeft"||e.key==="ArrowUp")n=tabs[(i-1+tabs.length)%tabs.length];else if(e.key==="Home")n=tabs[0];else if(e.key==="End")n=tabs[tabs.length-1];if(n){e.preventDefault();show(n,true);}});});})();</script>';
+function wgYtSection(entries, note) {
+  const live = entries.filter((e) => e.table);
+  if (!live.length) return '<section class="ytwrap" aria-label="Rates today versus yesterday"><h2 class="yt-h">Today vs Yesterday</h2><p class="yt-note">We record each day\u2019s rates as they happen \u2014 the Today vs Yesterday tables start here tomorrow, with real recorded rates only.</p></section>';
+  const tabs = live.map((e, i) => '<button type="button" class="yt-tab' + (i === 0 ? ' is-on' : '') + '" role="tab" id="wgyt-t-' + e.key + '" aria-selected="' + (i === 0 ? 'true' : 'false') + '" aria-controls="wgyt-p-' + e.key + '"' + (i === 0 ? '' : ' tabindex="-1"') + ' data-wgyt-tab="' + e.key + '">' + e.label + '</button>').join('');
+  const panels = live.map((e, i) => '<div class="yt-panel" role="tabpanel" id="wgyt-p-' + e.key + '" aria-labelledby="wgyt-t-' + e.key + '" data-wgyt-panel="' + e.key + '"' + (i === 0 ? '' : ' hidden') + '>' + e.table + '</div>').join('');
+  return '<section class="ytwrap" aria-label="Rates today versus yesterday"><h2 class="yt-h">Today vs Yesterday</h2>' + (note ? '<p class="yt-note">' + note + '</p>' : '') + '<div class="yt-card yt-tabcard"><div class="yt-tabs" role="tablist" aria-label="Pick a karat">' + tabs + '</div>' + panels + '</div>' + WG_YT_SCRIPT + '</section>';
 }
 const WG_KKEY = { '24K': 'k24', '22K': 'k22', '21K': 'k21', '18K': 'k18' };
 const WG_YT_R2 = (v) => Math.round(v * 100) / 100;
@@ -852,17 +863,18 @@ async function updateCountryPages(ctx) {
     const vFull = {};
     for (const [lab, val] of data.karats) vFull[WG_KKEY[lab]] = val;
     const wg = { d: D.short, v: { k24: vFull.k24, k22: vFull.k22, k21: vFull.k21, k18: vFull.k18, sv: data.dispSv }, p: prevSnap, pd: rolled ? rolled.pd : null };
-    /* Today vs Yesterday tables for this page: a karat's card renders
-       only when the rolled snapshot holds a real previous-day value
+    /* Today vs Yesterday for this page: the same ONE tabbed card as
+       the homepage — a karat's tab renders only when the rolled
+       snapshot holds a real previous-day value
        for it (older snapshots carry k24/sv only \u2014 the rest join
        from tomorrow). Silver gets a single per-gram row. */
-    let ytCards = '';
+    const ytEntries = [];
     const ytCfg = WG_YTCFG[cfg.slug];
     if (ytCfg) {
-      for (const [lab, val] of data.karats) ytCards += wgYtCard(lab + ' Gold', ytCfg.w, val, prevSnap ? prevSnap[WG_KKEY[lab]] : null, ytCfg.fmt, ytCfg.rnd);
-      ytCards += wgYtCard('Silver', [[1, '1 gram']], data.dispSv, prevSnap ? prevSnap.sv : null, ytCfg.svFmt, ytCfg.svRnd);
+      for (const [lab, val] of data.karats) ytEntries.push({ key: lab.toLowerCase(), label: lab, table: wgYtTable(ytCfg.w, val, prevSnap ? prevSnap[WG_KKEY[lab]] : null, ytCfg.fmt, ytCfg.rnd) });
+      ytEntries.push({ key: 'silver', label: 'Silver', table: wgYtTable([[1, '1 gram']], data.dispSv, prevSnap ? prevSnap.sv : null, ytCfg.svFmt, ytCfg.svRnd) });
     }
-    const ytHtml = wgYtWrap(ytCards, 'Yesterday\u2019s rates are the last rates recorded on the previous day. The change is shown for each weight, in this country\u2019s own currency.');
+    const ytHtml = wgYtSection(ytEntries, 'Yesterday\u2019s rates are the last rates recorded on the previous day. The change is shown for each weight, in this country\u2019s own currency.');
     const canon = 'https://worldgoldratetoday.com/' + cfg.slug + '/';
     const nav = NAVITEMS.map(([href, lab]) => '<a href="' + href + '"' + (href === '/' + cfg.slug + '/' ? ' class="on"' : '') + '>' + lab + '</a>').join('');
     const others = configs.filter((c) => c.slug !== cfg.slug);
