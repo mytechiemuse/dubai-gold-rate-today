@@ -54,6 +54,18 @@ install file above now uses `git add -A` as a belt-and-braces fallback if
 it is ever re-pasted; the currently installed workflow does not need
 changing for the country pages to stay fresh.
 
+## Gold Graph + price-history page (added 2026-12-31)
+
+The homepage's **Gold Graph** section and the static page
+`/gold-price-history/` share one baked data block (`GGDATA`): annual
+average gold prices **1800–2025** (1800–1832 U.S. official price via
+MeasuringWorth; 1833–1959 Timothy Green; 1960–2025 World Bank Pink Sheet,
+via the DataHub gold-prices dataset) plus a **"Today"** point. The annual
+series is history and never changes; the robot refreshes only the Today
+point from the same spot snapshot (sanity-guarded), in both files, and the
+history page is part of the robot's self-commit set on GitHub Actions.
+The history page is hand-maintained — the robot does not regenerate it.
+
 ## The one manual step (owner only, once)
 
 The Muse GitHub App is not allowed to create files under

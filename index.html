@@ -680,6 +680,7 @@ footer .advertise strong{color:var(--gold2)}
 <button type="button" class="tabbtn active" data-pane="pane-home" aria-selected="true">Home</button>
 <button type="button" class="tabbtn" data-pane="pane-rates" aria-selected="false">Gold Rates</button>
 <button type="button" class="tabbtn" data-pane="pane-chart" aria-selected="false">Price Chart</button>
+<button type="button" class="tabbtn" data-pane="pane-graph" aria-selected="false">Gold Graph</button>
 <button type="button" class="tabbtn" data-pane="pane-converter" aria-selected="false">Currency Converter</button>
 <button type="button" class="tabbtn" data-pane="pane-compare" aria-selected="false">Compare Countries</button>
 <button type="button" class="tabbtn" data-pane="pane-calc" aria-selected="false">Jewellery Calculator</button>
@@ -1193,6 +1194,218 @@ body.loc-mode [data-chg]{display:none!important}
 </div>
 </div>
 
+<style id="gg-css">
+.gg{--gg-up:#7bc47f;--gg-dn:#e08a8a;background:linear-gradient(180deg,var(--panel2,#1f1509),var(--panel,#171009));border:1px solid var(--line,rgba(207,161,79,.30));border-radius:16px;padding:20px 20px 16px;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.gg-ctl{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.gg-seg{display:inline-flex;border:1px solid var(--line,rgba(207,161,79,.30));border-radius:999px;overflow:hidden}
+.gg-seg button{appearance:none;border:0;background:transparent;color:var(--mut,#c9b489);font:700 13.5px var(--sans,Manrope,sans-serif);padding:0 16px;min-height:44px;cursor:pointer;letter-spacing:.03em}
+.gg-seg button.on{background:linear-gradient(180deg,var(--gold3,#f7e7bb),var(--gold2,#ecc987) 55%,var(--gold,#cfa14f));color:#241806}
+.gg-chartbox{position:relative}
+#ggSvg{display:block;width:100%;height:auto;touch-action:pan-y;outline:none}
+#ggSvg:focus-visible{box-shadow:0 0 0 2px var(--gold2,#ecc987);border-radius:8px}
+.gg-ax{fill:#a68d58;font:600 11.5px Manrope,system-ui,sans-serif}
+.gg-grid{stroke:rgba(207,161,79,.14);stroke-width:1}
+.gg-line{fill:none;stroke:#ecc987;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.gg-mkline{stroke:#f7e7bb;stroke-width:1;stroke-dasharray:3 4;opacity:.65}
+.gg-read{margin-top:10px;border-top:1px solid rgba(207,161,79,.16);padding-top:12px;min-height:58px}
+.gg-read .gg-r1{font-size:16.5px;color:var(--ink,#f6efdd)}
+.gg-read .gg-r1 b{color:var(--gold3,#f7e7bb)}
+.gg-read .gg-r2{margin-top:3px;font-size:15px;font-weight:700}
+.gg-up{color:var(--gg-up)} .gg-dn{color:var(--gg-dn)} .gg-flat{color:var(--mut,#c9b489)}
+.gg-note{color:var(--mut,#c9b489);font-size:13px;line-height:1.55;margin:8px 0 0}
+.gg-cmp{margin-top:18px;border-top:1px solid rgba(207,161,79,.16);padding-top:16px}
+.gg-cmp-h{font-family:var(--display,Archivo,sans-serif);font-weight:800;font-size:16px;text-transform:uppercase;letter-spacing:.05em;color:var(--gold3,#f7e7bb);margin:0 0 12px}
+.gg-cmp-row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px}
+.gg-lab{display:flex;flex-direction:column;gap:6px;font:700 11.5px var(--sans,Manrope,sans-serif);letter-spacing:.16em;text-transform:uppercase;color:var(--mut,#c9b489)}
+.gg-lab select{font:700 16px var(--sans,Manrope,sans-serif);color:var(--ink,#f6efdd);background:var(--panel,#171009);border:1px solid var(--line,rgba(207,161,79,.30));border-radius:10px;padding:10px 12px;min-height:48px;min-width:150px}
+.gg-arrow{font-size:20px;color:var(--gold2,#ecc987);padding-bottom:10px}
+.gg-head{font-family:var(--display,Archivo,sans-serif);font-weight:800;font-size:clamp(18px,3.4vw,24px);line-height:1.3;color:var(--ink,#f6efdd);margin:14px 0 4px}
+.gg-sub{color:var(--mut,#c9b489);font-size:15px;margin:0}
+.gg-src{color:var(--mut,#c9b489);font-size:12.5px;line-height:1.6;margin:14px 0 0;border-top:1px dashed rgba(207,161,79,.25);padding-top:10px}
+.gg-more{margin:14px 0 4px;font-size:15.5px}
+@media(max-width:560px){.gg{padding:16px 14px 12px}.gg-lab select{min-width:132px}.gg-read .gg-r1{font-size:15.5px}}
+html[data-theme="light"] .gg{background:linear-gradient(180deg,#fdf3da,#fffaf0)}
+html[data-theme="light"] .gg-read .gg-r1,html[data-theme="light"] .gg-head{color:#2a1f08}
+html[data-theme="light"] .gg-read .gg-r1 b{color:#8a6a2f}
+html[data-theme="light"] .gg-cmp-h{color:#8a6a2f}
+html[data-theme="light"] .gg-lab select{background:#fffaf0;color:#2a1f08}
+html[data-theme="light"] .gg-line{stroke:#a97e22}
+html[data-theme="light"] .gg-ax{fill:#7a652f}
+html[data-theme="light"] .gg-mkline{stroke:#8a6a2f}
+html[data-theme="light"] .gg-seg button.on{color:#241806}
+</style>
+<div class="tabpane" id="pane-graph" hidden>
+<div class="divider" aria-hidden="true"><span>◆</span></div>
+<h2 id="graph-h">Gold price <span class="gold">graph</span> — since 1800</h2>
+<p class="sub">What gold cost in any year since 1800 — and how it compares with today. Tap a year on the chart, or compare two years.</p>
+<div class="gg" id="ggRoot">
+<div class="gg-ctl">
+<span class="gg-seg" role="group" aria-label="Currency"><button type="button" data-cur="USD" class="on" aria-pressed="true">USD $</button><button type="button" data-cur="AED" aria-pressed="false">AED</button></span>
+<span class="gg-seg" role="group" aria-label="Unit"><button type="button" data-unit="oz" class="on" aria-pressed="true">Per troy oz</button><button type="button" data-unit="g" aria-pressed="false">Per gram</button></span>
+</div>
+<div class="gg-chartbox">
+<svg id="ggSvg" viewBox="0 0 760 300" tabindex="0" role="img" aria-label="Line chart of the annual average gold price from 1800 to today. Use the left and right arrow keys to move year by year."></svg>
+</div>
+<div class="gg-read" id="ggRead" aria-live="polite"></div>
+<p class="gg-note">Tap, hover or use the arrow keys to inspect any year. Annual figures are the average price for that year, not a year-end price. AED figures are converted at the fixed USD peg (1 USD = 3.6725 AED).</p>
+<div class="gg-cmp">
+<h3 class="gg-cmp-h">Compare two years</h3>
+<div class="gg-cmp-row">
+<label class="gg-lab">From year <select id="ggYearA" aria-label="First year to compare"></select></label>
+<span class="gg-arrow" aria-hidden="true">&rarr;</span>
+<label class="gg-lab">To year <select id="ggYearB" aria-label="Second year to compare"></select></label>
+</div>
+<p class="gg-head" id="ggHead"></p>
+<p class="gg-sub" id="ggSub"></p>
+</div>
+<p class="gg-src">Sources: 1800&ndash;1832 &mdash; U.S. official price (MeasuringWorth, Officer &amp; Williamson); 1833&ndash;1959 &mdash; Timothy Green historical gold price table; 1960&ndash;2025 &mdash; World Bank Commodity Markets (Pink Sheet) annual averages, via the DataHub &ldquo;Gold Prices&rdquo; dataset (public domain). &ldquo;Today&rdquo; is this site&rsquo;s live spot price. Nominal US dollars per troy ounce, not adjusted for inflation.</p>
+</div>
+<p class="gg-more">Full history: <a href="/gold-price-history/">every year since 1800, the milestone table &amp; common questions &rarr;</a></p>
+</div>
+<script>var GGDATA=/*GGDATA-BEGIN*/{"hist":[[1800,19.39],[1801,19.39],[1802,19.39],[1803,19.39],[1804,19.39],[1805,19.39],[1806,19.39],[1807,19.39],[1808,19.39],[1809,19.39],[1810,19.39],[1811,19.39],[1812,19.39],[1813,19.39],[1814,19.39],[1815,19.39],[1816,19.39],[1817,19.39],[1818,19.39],[1819,19.39],[1820,19.39],[1821,19.39],[1822,19.39],[1823,19.39],[1824,19.39],[1825,19.39],[1826,19.39],[1827,19.39],[1828,19.39],[1829,19.39],[1830,19.39],[1831,19.39],[1832,19.39],[1833,18.93],[1834,18.93],[1835,18.93],[1836,18.93],[1837,18.93],[1838,18.93],[1839,18.93],[1840,18.93],[1841,18.93],[1842,18.93],[1843,18.93],[1844,18.93],[1845,18.93],[1846,18.93],[1847,18.93],[1848,18.93],[1849,18.93],[1850,18.93],[1851,18.93],[1852,18.93],[1853,18.93],[1854,18.93],[1855,18.93],[1856,18.93],[1857,18.93],[1858,18.93],[1859,18.93],[1860,18.93],[1861,18.93],[1862,18.93],[1863,18.93],[1864,18.93],[1865,18.93],[1866,18.93],[1867,18.93],[1868,18.93],[1869,18.93],[1870,18.93],[1871,18.93],[1872,18.94],[1873,18.94],[1874,18.94],[1875,18.94],[1876,18.94],[1877,18.94],[1878,18.94],[1879,18.94],[1880,18.94],[1881,18.94],[1882,18.94],[1883,18.94],[1884,18.94],[1885,18.94],[1886,18.94],[1887,18.94],[1888,18.94],[1889,18.93],[1890,18.94],[1891,18.96],[1892,18.96],[1893,18.96],[1894,18.94],[1895,18.93],[1896,18.98],[1897,18.98],[1898,18.98],[1899,18.94],[1900,18.96],[1901,18.98],[1902,18.97],[1903,18.95],[1904,18.96],[1905,18.92],[1906,18.9],[1907,18.94],[1908,18.95],[1909,18.96],[1910,18.92],[1911,18.92],[1912,18.93],[1913,18.92],[1914,18.99],[1915,18.99],[1916,18.99],[1917,18.99],[1918,18.99],[1919,19.95],[1920,20.68],[1921,20.58],[1922,20.66],[1923,21.32],[1924,20.69],[1925,20.64],[1926,20.63],[1927,20.64],[1928,20.66],[1929,20.63],[1930,20.65],[1931,17.06],[1932,20.69],[1933,26.33],[1934,34.69],[1935,34.84],[1936,34.87],[1937,34.79],[1938,34.85],[1939,34.42],[1940,33.85],[1941,33.85],[1942,33.85],[1943,33.85],[1944,33.85],[1945,34.71],[1946,34.71],[1947,34.71],[1948,34.71],[1949,31.69],[1950,34.72],[1951,34.72],[1952,34.6],[1953,34.84],[1954,35.04],[1955,35.03],[1956,34.99],[1957,34.95],[1958,35.1],[1959,35.1],[1960,35],[1961,35],[1962,35],[1963,35],[1964,35],[1965,35],[1966,35],[1967,35],[1968,39],[1969,41],[1970,36],[1971,41],[1972,58],[1973,97],[1974,159],[1975,161],[1976,125],[1977,148],[1978,193],[1979,307],[1980,608],[1981,460],[1982,376],[1983,423],[1984,360],[1985,318],[1986,368],[1987,446],[1988,437],[1989,381],[1990,383],[1991,362],[1992,344],[1993,360],[1994,384],[1995,384],[1996,388],[1997,331],[1998,294],[1999,279],[2000,279],[2001,271],[2002,310],[2003,364],[2004,409],[2005,445],[2006,604],[2007,697],[2008,872],[2009,973],[2010,1225],[2011,1569],[2012,1670],[2013,1411],[2014,1266],[2015,1161],[2016,1249],[2017,1258],[2018,1269],[2019,1392],[2020,1770],[2021,1800],[2022,1801],[2023,1943],[2024,2388],[2025,3442]],"today":{"d":"31 Dec 2026","usd":3565.23,"y":2026}}/*GGDATA-END*/;</script>
+<script>
+/* Gold Graph: annual average gold prices 1800-today + two-year compare.
+   Data is baked in (GGDATA); only the "Today" point is refreshed, by the
+   rates robot, from the same spot snapshot as the homepage board. */
+(function(){
+  var D=window.GGDATA; if(!D||!D.hist||!D.today)return;
+  var TROY=31.1034768, PEG=3.6725;
+  var root=document.getElementById('ggRoot'); if(!root)return;
+  var svg=document.getElementById('ggSvg'), read=document.getElementById('ggRead');
+  var selA=document.getElementById('ggYearA'), selB=document.getElementById('ggYearB');
+  var head=document.getElementById('ggHead'), sub=document.getElementById('ggSub');
+  var pts=D.hist.map(function(r){return {y:r[0],v:r[1],t:false,label:String(r[0])};});
+  pts.push({y:D.today.y,v:D.today.usd,t:true,label:'Today'});
+  var cur='USD', unit='oz', selIdx=pts.length-1, px=[];
+  var W=760,H=300,L=66,R=16,T=16,B=32,PW=W-L-R,PH=H-T-B;
+  var x0=pts[0].y, x1=D.today.y;
+  var vmax=0; pts.forEach(function(p){if(p.v>vmax)vmax=p.v;});
+  var ymax=Math.ceil(vmax/1000)*1000;
+  function conv(v){var x=v; if(unit==='g')x=x/TROY; if(cur==='AED')x=x*PEG; return x;}
+  function fmt(v){
+    var sym=(cur==='USD')?'$':'AED ';
+    var dec=(unit==='oz')?(v>=100?0:2):2;
+    return sym+v.toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec});
+  }
+  function fmtPct(p){
+    var a=Math.abs(p), s=(p<0)?'\u2212':'+';
+    if(a>=999.5) return s+Math.round(a).toLocaleString('en-US')+'%';
+    if(a>=100) return s+Math.round(a)+'%';
+    return s+a.toFixed(1)+'%';
+  }
+  function fmtMult(m){
+    if(m>=100) return Math.round(m).toLocaleString('en-US');
+    if(m<1) return m.toFixed(2);
+    return m.toFixed(1);
+  }
+  function unitName(){return (unit==='oz')?'per troy oz':'per gram';}
+  function X(y){return L+(y-x0)/(x1-x0)*PW;}
+  function Y(v){return T+PH-(v/ymax)*PH;}
+  function draw(){
+    var s='';
+    for(var i=0;i<=4;i++){
+      var tv=ymax*i/4, y=Y(tv);
+      s+='<line class="gg-grid" x1="'+L+'" y1="'+y+'" x2="'+(W-R)+'" y2="'+y+'"/>';
+      s+='<text class="gg-ax" x="'+(L-8)+'" y="'+(y+4)+'" text-anchor="end">'+fmt(conv(tv))+'</text>';
+    }
+    [1800,1850,1900,1950,2000].forEach(function(yr){
+      s+='<text class="gg-ax" x="'+X(yr)+'" y="'+(H-10)+'" text-anchor="middle">'+yr+'</text>';
+    });
+    s+='<text class="gg-ax" x="'+X(x1)+'" y="'+(H-10)+'" text-anchor="end">Today</text>';
+    px=pts.map(function(p){return {x:X(p.y),y:Y(p.v)};});
+    var line='', area='';
+    px.forEach(function(p,i){ line+=(i?'L':'M')+p.x.toFixed(1)+' '+p.y.toFixed(1)+' '; });
+    area=line+'L'+px[px.length-1].x.toFixed(1)+' '+Y(0)+' L'+px[0].x.toFixed(1)+' '+Y(0)+' Z';
+    s+='<defs><linearGradient id="ggGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ecc987" stop-opacity=".28"/><stop offset="1" stop-color="#ecc987" stop-opacity="0"/></linearGradient></defs>';
+    s+='<path d="'+area+'" fill="url(#ggGrad)"/>';
+    s+='<path class="gg-line" d="'+line+'"/>';
+    var tp=px[px.length-1];
+    s+='<circle cx="'+tp.x+'" cy="'+tp.y+'" r="5" fill="#f7e7bb" stroke="#8a6a2f" stroke-width="2"/>';
+    s+='<g id="ggMark"><line class="gg-mkline" id="ggMarkLine" y1="'+T+'" y2="'+(T+PH)+'"/><circle id="ggMarkDot" r="4.5" fill="#0b0704" stroke="#f7e7bb" stroke-width="2.5"/></g>';
+    svg.innerHTML=s;
+    placeMark();
+  }
+  function placeMark(){
+    var m=document.getElementById('ggMark'); if(!m||!px.length)return;
+    var p=px[selIdx];
+    var ln=document.getElementById('ggMarkLine'), dt=document.getElementById('ggMarkDot');
+    if(ln){ln.setAttribute('x1',p.x);ln.setAttribute('x2',p.x);}
+    if(dt){dt.setAttribute('cx',p.x);dt.setAttribute('cy',p.y);}
+  }
+  function renderRead(){
+    var p=pts[selIdx], v=conv(p.v);
+    var r1, r2;
+    if(p.t){
+      r1='<b>Today</b> &middot; '+D.today.d+' &mdash; <b>'+fmt(v)+'</b> '+unitName()+' (live spot)';
+      var last=pts[pts.length-2];
+      r2='<span class="gg-flat">Latest full-year average: '+last.y+' &mdash; '+fmt(conv(last.v))+' '+unitName()+'</span>';
+    }else{
+      r1='<b>'+p.y+'</b> annual average &mdash; <b>'+fmt(v)+'</b> '+unitName();
+      var diff=D.today.usd-p.v, pct=diff/p.v*100;
+      if(Math.abs(diff)<0.005){ r2='<span class="gg-flat">Same as today.</span>'; }
+      else{
+        var cls=(diff>0)?'gg-up':'gg-dn', arrow=(diff>0)?'\u25B2':'\u25BC';
+        var sym=(cur==='USD')?'$':'AED ';
+        var dec=(unit==='oz')?0:2;
+        var amt=sym+Math.abs(conv(diff)).toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec});
+        r2='<span class="'+cls+'">'+arrow+' '+(diff>0?'+':'\u2212')+amt+' ('+fmtPct(pct)+') to today</span>';
+      }
+    }
+    read.innerHTML='<div class="gg-r1">'+r1+'</div><div class="gg-r2">'+r2+'</div>';
+  }
+  function select(i){
+    selIdx=Math.max(0,Math.min(pts.length-1,i));
+    placeMark(); renderRead();
+  }
+  function pick(evt){
+    var r=svg.getBoundingClientRect(); if(!r.width)return;
+    var x=(evt.clientX-r.left)/r.width*W, best=0, bd=1e18;
+    px.forEach(function(p,i){var d=Math.abs(p.x-x); if(d<bd){bd=d;best=i;}});
+    select(best);
+  }
+  svg.addEventListener('pointermove',function(e){ if(e.pointerType==='mouse') pick(e); });
+  svg.addEventListener('pointerdown',pick);
+  svg.addEventListener('keydown',function(e){
+    if(e.key==='ArrowLeft'){ select(selIdx-1); e.preventDefault(); }
+    else if(e.key==='ArrowRight'){ select(selIdx+1); e.preventDefault(); }
+  });
+  function fillSelect(sel,def){
+    var o='';
+    pts.forEach(function(p){ o+='<option value="'+(p.t?'today':p.y)+'"'+(((p.t?'today':String(p.y))===def)?' selected':'')+'>'+(p.t?('Today ('+p.y+')'):p.y)+'</option>'; });
+    sel.innerHTML=o;
+  }
+  function valOf(sel){
+    if(sel.value==='today') return pts[pts.length-1];
+    var y=parseInt(sel.value,10);
+    for(var i=0;i<pts.length;i++) if(pts[i].y===y&&!pts[i].t) return pts[i];
+    return pts[0];
+  }
+  function renderCompare(){
+    var a=valOf(selA), b=valOf(selB);
+    var va=conv(a.v), vb=conv(b.v);
+    var pct=(b.v/a.v-1)*100, mult=b.v/a.v;
+    var diffC=conv(b.v-a.v);
+    var sym=(cur==='USD')?'$':'AED ';
+    var dec=(unit==='oz')?0:2;
+    var diffTxt=(diffC<0?'\u2212':'+')+sym+Math.abs(diffC).toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec});
+    head.textContent=a.label+' \u2192 '+b.label+': '+fmt(va)+' \u2192 '+fmt(vb)+' '+unitName()+' \u00B7 '+fmtPct(pct)+' \u00B7 '+fmtMult(mult)+'\u00D7';
+    sub.textContent='Difference: '+diffTxt+' '+unitName()+' \u2014 '+fmtMult(mult)+' times the '+a.label+' price.';
+  }
+  function wireSeg(attr,fn){
+    var btns=root.querySelectorAll('[data-'+attr+']');
+    btns.forEach(function(b){ b.addEventListener('click',function(){
+      btns.forEach(function(x){x.classList.remove('on');x.setAttribute('aria-pressed','false');});
+      b.classList.add('on'); b.setAttribute('aria-pressed','true'); fn(b.getAttribute('data-'+attr));
+    });});
+  }
+  wireSeg('cur',function(v){ cur=v; draw(); select(selIdx); renderCompare(); });
+  wireSeg('unit',function(v){ unit=v; draw(); select(selIdx); renderCompare(); });
+  fillSelect(selA,'1990'); fillSelect(selB,'today');
+  selA.addEventListener('change',renderCompare);
+  selB.addEventListener('change',renderCompare);
+  draw(); select(pts.length-1); renderCompare();
+})();
+</script>
 <style>.bsa-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;padding:18px 12px 8px;text-align:center}
 .bsa-btn{font-family:inherit;font-size:14.5px;font-weight:700;line-height:1.2;padding:11px 20px;border-radius:999px;border:1.5px solid var(--bsa-acc,#cfa14f);background:rgba(127,127,127,.08);color:var(--bsa-txt,inherit);cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
 .bsa-btn:active{transform:scale(.96)}
@@ -1202,6 +1415,7 @@ body.loc-mode [data-chg]{display:none!important}
 <div class="fcol"><h3>Quick Links</h3>
 <a href="#rates">Today's Gold Rates</a>
 <a href="#chart">Gold Price Chart</a>
+<a href="/gold-price-history/">Gold Price History</a>
 <a href="#compare">Compare Countries</a>
 <a href="#spotlight">Jewellers' Spotlight</a>
 <a href="#privacy" class="js-privacy">Privacy Policy</a>
@@ -1780,7 +1994,7 @@ calc();
   var panes={};
   btns.forEach(function(b){panes[b.getAttribute('data-pane')]=document.getElementById(b.getAttribute('data-pane'));});
   var stack=document.getElementById('paneStack'),store=document.getElementById('paneStore');
-  var TITLES={'pane-rates':'Gold Rates','pane-chart':'Price Chart','pane-converter':'Currency Converter','pane-compare':'Compare Countries','pane-calc':'Jewellery Calculator'};
+  var TITLES={'pane-rates':'Gold Rates','pane-chart':'Price Chart','pane-converter':'Currency Converter','pane-compare':'Compare Countries','pane-calc':'Jewellery Calculator','pane-graph':'Gold Graph'};
   function markBtn(id,on){btns.forEach(function(b){if(b.getAttribute('data-pane')===id){b.classList.toggle('active',on);b.setAttribute('aria-selected',on?'true':'false');}});}
   function makeBar(id,pane){
     if(pane.querySelector('.stackbar'))return;
@@ -1815,7 +2029,7 @@ calc();
     var mb=document.getElementById('menuBtn');
     if(mb&&mb.getAttribute('aria-expanded')==='true')mb.click();
   });});
-  var AM={'#':'pane-home','#rates':'pane-rates','#silver':'pane-rates','#weights':'pane-rates','#spotlight':'pane-rates','#chart':'pane-chart','#converter':'pane-converter','#compare':'pane-compare','#calculator':'pane-calc'};
+  var AM={'#':'pane-home','#rates':'pane-rates','#silver':'pane-rates','#weights':'pane-rates','#spotlight':'pane-rates','#chart':'pane-chart','#converter':'pane-converter','#compare':'pane-compare','#calculator':'pane-calc','#gold-graph':'pane-graph'};
   function jump(hash){
     if(hash==='#'){window.scrollTo(0,0);return true;}
     var p=AM[hash];if(!p)return false;

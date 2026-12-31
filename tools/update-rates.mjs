@@ -488,6 +488,14 @@ async function main() {
     }
   }
 
+  /* ---- 4b) Gold Graph "Today" point on the homepage: refresh from the
+     same spot snapshot (fail-soft; the annual series is static history). */
+  try {
+    const ggYr = parseInt(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Dubai', year: 'numeric' }).format(new Date()), 10);
+    const ggOut = ggRefreshToday(out, Math.round(spot24 * TROY / PEG * 100) / 100, D.short, ggYr);
+    if (ggOut) out = ggOut;
+  } catch (e) { console.error('WARN: Gold Graph today refresh failed: ' + (e && e.message ? e.message : e)); }
+
   /* ---- 5) write only if changed ---- */
   if (out === html) { console.log('No changes — index.html already up to date.'); }
   else {
@@ -499,6 +507,26 @@ async function main() {
   try {
     await updateCountryPages({ spot24, sv, in24, in22, midInr: xr.mid && xr.mid.INR, midPkr: xr.mid && xr.mid.PKR, D });
   } catch (e) { console.error('WARN: country pages step failed: ' + (e && e.message ? e.message : e)); }
+}
+
+/* ================= GOLD GRAPH "TODAY" POINT =================
+   The Gold Graph (homepage pane + /gold-price-history/) bakes a GGDATA
+   block: annual average prices 1800-2025 (static historical data, never
+   touched here) plus a "today" point. Only the today point is refreshed,
+   from the live spot snapshot, with a sanity guard against the previous
+   value. Returns the updated text, the same text when already current,
+   or null when the block is absent or malformed. */
+function ggRefreshToday(text, usdOz, dateShort, year) {
+  const m = text.match(/\/\*GGDATA-BEGIN\*\/([\s\S]*?)\/\*GGDATA-END\*\//);
+  if (!m) return null;
+  let data;
+  try { data = JSON.parse(m[1]); } catch (e) { return null; }
+  if (!data || !data.today || !(data.today.usd > 0) || !Array.isArray(data.hist)) return null;
+  if (!(usdOz > 0) || Math.abs(usdOz - data.today.usd) / data.today.usd > 0.35) return null;
+  if (data.today.usd === usdOz && data.today.d === dateShort && data.today.y === year) return text;
+  data.today = { d: dateShort, usd: usdOz, y: year };
+  return text.replace(/\/\*GGDATA-BEGIN\*\/[\s\S]*?\/\*GGDATA-END\*\//,
+    '/*GGDATA-BEGIN*/' + JSON.stringify(data) + '/*GGDATA-END*/');
 }
 
 /* ================= COUNTRY PAGES (section 6) =================
@@ -768,13 +796,23 @@ async function updateCountryPages(ctx) {
 
   /* sitemap: homepage + country pages, lastmod = today (Dubai) */
   const iso = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dubai', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
-  const smUrls = [['https://worldgoldratetoday.com/', '1.0']].concat(configs.map((c) => ['https://worldgoldratetoday.com/' + c.slug + '/', '0.9']));
+  const smUrls = [['https://worldgoldratetoday.com/', '1.0']].concat(configs.map((c) => ['https://worldgoldratetoday.com/' + c.slug + '/', '0.9'])).concat([['https://worldgoldratetoday.com/gold-price-history/', '0.8']]);
   const sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
     smUrls.map(([loc, pr]) => '  <url>\n    <loc>' + loc + '</loc>\n    <lastmod>' + iso + '</lastmod>\n    <changefreq>daily</changefreq>\n    <priority>' + pr + '</priority>\n  </url>').join('\n') + '\n</urlset>\n';
   const smFile = path.join(REPO_ROOT, 'sitemap.xml');
   let oldSm = null;
   try { oldSm = await readFile(smFile, 'utf8'); } catch (e) { /* create it */ }
   if (oldSm !== sm) { await writeFile(smFile, sm, 'utf8'); changed = true; console.log('Sitemap updated (' + smUrls.length + ' URLs, lastmod ' + iso + ').'); }
+
+  /* Gold Graph page (/gold-price-history/): a static page whose baked
+     GGDATA block carries the annual series 1800-2025 plus a "Today" point.
+     Refresh only the Today point from the same snapshot. Fail-soft. */
+  try {
+    const ggFile = path.join(REPO_ROOT, 'gold-price-history', 'index.html');
+    const ggOld = await readFile(ggFile, 'utf8');
+    const ggNew = ggRefreshToday(ggOld, Math.round(spot * TROY / PEG * 100) / 100, D.short, parseInt(iso.slice(0, 4), 10));
+    if (ggNew && ggNew !== ggOld) { await writeFile(ggFile, ggNew, 'utf8'); changed = true; console.log('Gold Graph page: Today point refreshed to $' + Math.round(spot * TROY / PEG) + '/oz.'); }
+  } catch (e) { console.error('WARN: Gold Graph page refresh failed: ' + (e && e.message ? e.message : e)); }
 
   /* On GitHub Actions, commit + push the country pages and sitemap
      from inside the robot: the workflow's own commit step only adds
@@ -783,7 +821,7 @@ async function updateCountryPages(ctx) {
      and the normal snapshot push carries them. Fail-soft. */
   if (changed && process.env.GITHUB_ACTIONS === 'true') {
     try {
-      const paths = configs.map((c) => c.slug).concat(['sitemap.xml']);
+      const paths = configs.map((c) => c.slug).concat(['sitemap.xml', 'gold-price-history']);
       const status = execFileSync('git', ['status', '--porcelain', '--'].concat(paths), { cwd: REPO_ROOT, encoding: 'utf8' });
       if (status.trim()) {
         execFileSync('git', ['add', '--'].concat(paths), { cwd: REPO_ROOT });
