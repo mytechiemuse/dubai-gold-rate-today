@@ -759,6 +759,19 @@ async function updateCountryPages(ctx) {
 
   const NAVITEMS = [['/', 'Home'], ['/india/', 'India'], ['/saudi-arabia/', 'Saudi Arabia'], ['/pakistan/', 'Pakistan'], ['/uk/', 'UK'], ['/usa/', 'USA']];
   const LONGNAMES = { india: 'India', 'saudi-arabia': 'Saudi Arabia', pakistan: 'Pakistan', uk: 'the UK', usa: 'the USA' };
+  /* Occasion-banner rate line per country page (v27): the page's own
+     baked 24K rate in its own unit — Pakistan quotes per tola. */
+  function occRateLine(slug, data) {
+    const v = data.fmtD(data.dispK24);
+    switch (slug) {
+      case 'india': return 'Starting 2027 at 24K \u20B9' + v + '/g in India';
+      case 'saudi-arabia': return 'Starting 2027 at 24K SAR ' + v + '/g in Saudi Arabia';
+      case 'pakistan': return 'Starting 2027 at 24K Rs ' + data.fmtD(data.dispK24 * WG_TOLA) + '/tola in Pakistan';
+      case 'uk': return 'Starting 2027 at 24K \u00A3' + v + '/g in the UK';
+      case 'usa': return 'Starting 2027 at 24K $' + v + '/g in the USA';
+      default: return '';
+    }
+  }
   let changed = false;
   for (const cfg of configs) {
     let data = null;
@@ -783,7 +796,9 @@ async function updateCountryPages(ctx) {
       INTRO: data.intro, FAQ: wgFaqHtml(data.faq),
       ALSOLINKS: others.map((c) => '<a href="/' + c.slug + '/">' + c.name + ' gold rate</a>').join(' \u00B7 ') + ' \u00B7 <a href="/">Home</a>',
       FOOTLINKS: others.map((c) => '<a href="/' + c.slug + '/">' + c.name + ' gold rate</a>').join(''),
-      WGDATA: JSON.stringify(wg)
+      WGDATA: JSON.stringify(wg),
+      OCCSCENE: cfg.slug === 'india' ? 'india' : 'world',
+      OCCRATE: occRateLine(cfg.slug, data)
     };
     let page = template;
     for (const [k, v] of Object.entries(subs)) page = page.split('{{' + k + '}}').join(String(v));
