@@ -35,6 +35,25 @@ Safety: if the gold feed returns nonsense (or nothing), the script exits
 with an error and leaves `index.html` completely untouched. It only commits
 when something actually changed.
 
+## Country pages + sitemap (added 2026-12-31)
+
+The same run also regenerates the static country pages — `india/`,
+`saudi-arabia/`, `pakistan/`, `uk/`, `usa/` — from
+`tools/country-template.html`, using the same snapshot: India from the
+Kochi board values, the others spot-derived at fresh mid-market FX and
+labelled approximate on the page. Each page embeds a `wg-data` JSON block
+(today's displayed 24K value + the previous recorded day's) that powers
+its day-change chip. `sitemap.xml` is rewritten with today's `<lastmod>`.
+
+**How the country pages get committed:** the installed workflow's commit
+step only adds `index.html`, so when the robot runs on GitHub Actions it
+commits and pushes the country pages + sitemap itself (guarded by
+`GITHUB_ACTIONS`, fail-soft — a failure only logs a warning). Locally the
+files are simply written and travel with the normal snapshot push. The
+install file above now uses `git add -A` as a belt-and-braces fallback if
+it is ever re-pasted; the currently installed workflow does not need
+changing for the country pages to stay fresh.
+
 ## The one manual step (owner only, once)
 
 The Muse GitHub App is not allowed to create files under

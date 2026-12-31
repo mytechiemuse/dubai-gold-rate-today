@@ -57,6 +57,22 @@
  *      whose `aed` field is AED per troy ounce). Fail-soft: any problem
  *      keeps the previously baked series — nothing is ever invented.
  *
+ *   5. COUNTRY PAGES + SITEMAP — regenerates the static country pages
+ *      (/india/, /saudi-arabia/, /pakistan/, /uk/, /usa/) from
+ *      tools/country-template.html using THIS run's snapshot, so they can
+ *      never disagree with the homepage: India from the same Kochi board
+ *      values (in24/in22), the others spot-derived from SNAP.spot24 at
+ *      fresh mid-market FX and labelled approximate on the page. Each
+ *      page carries a wg-data JSON block with today's displayed 24K
+ *      value and the previous recorded day's, rolled forward on the
+ *      Dubai date change exactly like pk* — that powers each page's
+ *      day-change chip (hidden until a previous day exists; nothing is
+ *      invented). The sitemap's <lastmod> is refreshed to today. On
+ *      GitHub Actions the robot also commits + pushes the country pages
+ *      and sitemap itself (the workflow's commit step only adds
+ *      index.html); locally it just writes the files. Fail-soft: any
+ *      country-page problem logs a warning and never fails the run.
+ *
  * Safety:
  *   - On ANY hard error (no spot price at all, unparsable page, computed
  *     rate wildly different from the current one) it prints a clear
@@ -70,7 +86,8 @@
  * No external dependencies — Node 18+ built-in fetch only.
  */
 
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -344,6 +361,29 @@ async function main() {
   repAll(/(function DUBAIK\(k\)\{return window\.GR\?window\.GR\[k\]:\(\{)k24:[\d.]+,k22:[\d.]+,k21:[\d.]+,k18:[\d.]+(\}\)\[k\];\})/,
     (m, p1, p2) => p1 + `k24:${f2(k24)},k22:${f2(k22)},k21:${f2(k21)},k18:${f2(k18)}` + p2, 'DUBAIK fallback');
 
+  /* ---- 1c) "Today's move" strip: one quiet line under the board,
+     baked from the same board-vs-previous-board deltas (pk*) that the
+     ticker and the hero day-change chip use — real board deltas only.
+     When every delta is zero (or no previous board exists) the strip
+     is written hidden. Optional pattern: if a future redesign removes
+     the strip, note it and move on rather than failing the update. ---- */
+  {
+    const mvParts = [];
+    const mv = (lab, cur, prev) => {
+      if (!(prev > 0)) return;
+      const dv = Math.round((cur - prev) * 100) / 100;
+      if (!dv) return;
+      mvParts.push(lab + ' <span class="' + (dv > 0 ? 'tk-up' : 'tk-dn') + '">' + (dv > 0 ? '\u25B2 +' : '\u25BC \u2212') + Math.abs(dv).toFixed(2) + '</span>');
+    };
+    mv('24K', k24, pk.k24); mv('22K', k22, pk.k22); mv('21K', k21, pk.k21); mv('18K', k18, pk.k18); mv('Silver', sv, pk.sv);
+    const tmHtml = mvParts.length
+      ? '<div class="todaymove" id="todayMove"><span class="tm-lab">Today\u2019s move \u00B7 vs yesterday\u2019s board</span><span class="tm-items">' + mvParts.join(' \u00B7 ') + '</span></div>'
+      : '<div class="todaymove" id="todayMove" hidden></div>';
+    if (/<div class="todaymove" id="todayMove"[^>]*>[\s\S]*?<\/div>/.test(out)) {
+      out = out.replace(/<div class="todaymove" id="todayMove"[^>]*>[\s\S]*?<\/div>/, tmHtml);
+    } else console.error('NOTE: optional pattern skipped (todayMove strip).');
+  }
+
   /* ---- 2) mid-market FX for the hero currency strip ---- */
   const xrM = out.match(/\/\*XRATES-BEGIN\*\/([\s\S]*?)\/\*XRATES-END\*\//);
   if (!xrM) fail('XRATES block not found in index.html — refusing to guess.');
@@ -449,9 +489,310 @@ async function main() {
   }
 
   /* ---- 5) write only if changed ---- */
-  if (out === html) { console.log('No changes — index.html already up to date.'); return; }
-  await writeFile(INDEX, out, 'utf8');
-  console.log(`Updated index.html: 24K AED ${f2(k24)}/g [source: ${src}], silver AED ${f2(sv)}/g, snapshot date ${D.long}; mid-market FX ${xrChanged ? 'refreshed (' + xr.date + ')' : 'unchanged'}; India compare ${indiaNote}; price history ${histNote}.`);
+  if (out === html) { console.log('No changes — index.html already up to date.'); }
+  else {
+    await writeFile(INDEX, out, 'utf8');
+    console.log(`Updated index.html: 24K AED ${f2(k24)}/g [source: ${src}], silver AED ${f2(sv)}/g, snapshot date ${D.long}; mid-market FX ${xrChanged ? 'refreshed (' + xr.date + ')' : 'unchanged'}; India compare ${indiaNote}; price history ${histNote}.`);
+  }
+
+  /* ---- 6) country pages + sitemap from the same snapshot (fail-soft) ---- */
+  try {
+    await updateCountryPages({ spot24, sv, in24, in22, midInr: xr.mid && xr.mid.INR, midPkr: xr.mid && xr.mid.PKR, D });
+  } catch (e) { console.error('WARN: country pages step failed: ' + (e && e.message ? e.message : e)); }
+}
+
+/* ================= COUNTRY PAGES (section 6) =================
+   Static per-country pages generated from the same snapshot as the
+   homepage. India uses the Kochi board values (in24/in22); every
+   other country is spot-derived from SNAP.spot24 at fresh mid-market
+   FX and labelled approximate on the page itself. Each generated
+   page embeds a wg-data JSON block {d, v, p, pd}: today's displayed
+   24K/silver values, plus the previous recorded day's (rolled on the
+   Dubai date change, exactly like SNAP's pk*) — the day-change chip
+   renders only when a real previous day exists. */
+
+const WG_TOLA = 11.6638;
+const wgFmtIN0 = (v) => Math.round(v).toLocaleString('en-IN');
+const wgFmtIN2 = (v) => v.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const wgFmt0 = (v) => Math.round(v).toLocaleString('en-US');
+const wgFmt2 = (v) => v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+function wgChip(cur, prev, fmtD) {
+  if (!(prev > 0)) return '';
+  const dv = Math.round((cur - prev) * 100) / 100;
+  if (!dv) return '';
+  return ' <span class="chip ' + (dv > 0 ? 'up' : 'dn') + '" title="Change since the previous day, per gram">' + (dv > 0 ? '\u25B2 +' : '\u25BC \u2212') + fmtD(Math.abs(dv)) + '</span>';
+}
+function wgTable(headers, rows) {
+  let h = '<table class="rates"><thead><tr>' + headers.map((x) => '<th>' + x + '</th>').join('') + '</tr></thead><tbody>';
+  rows.forEach((r, i) => {
+    h += '<tr' + (i === 0 ? ' class="hl"' : '') + '>' + r.map((c, j) => (j === 0 ? '<td>' + c + '</td>' : '<td>' + c + '</td>')).join('') + '</tr>';
+  });
+  return h + '</tbody></table>';
+}
+function wgFaqHtml(faqs) {
+  return faqs.map((f) => '<div class="qa"><h3>' + f[0] + '</h3><p>' + f[1] + '</p></div>').join('\n');
+}
+function wgFaqJson(faqs) {
+  return JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f[0], acceptedAnswer: { '@type': 'Answer', text: f[1] } })) });
+}
+function wgCrumbJson(name, canon) {
+  return JSON.stringify({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'World Gold Rate Today', item: 'https://worldgoldratetoday.com/' },
+    { '@type': 'ListItem', position: 2, name: 'Gold Rate Today in ' + name, item: canon }] });
+}
+async function wgRollPrev(file, todayShort) {
+  try {
+    const h = await readFile(file, 'utf8');
+    const m = h.match(/<script type="application\/json" id="wg-data">([\s\S]*?)<\/script>/);
+    if (!m) return null;
+    const s = JSON.parse(m[1]);
+    if (!s || !s.v) return null;
+    if (s.d !== todayShort) return { p: s.v, pd: s.d };
+    return { p: s.p || null, pd: s.pd || null };
+  } catch (e) { return null; }
+}
+async function wgCountryFx(midInr, midPkr) {
+  const fx = {};
+  try {
+    const fr = await fetchJSON('https://www.floatrates.com/daily/aed.json');
+    for (const c of ['USD', 'SAR', 'GBP', 'PKR', 'INR']) {
+      const e = fr && fr[c.toLowerCase()];
+      if (e && parseFloat(e.rate) > 0) fx[c] = parseFloat(e.rate);
+    }
+  } catch (e) { /* fall through to the er-api cross */ }
+  if (!fx.USD || !fx.GBP || !fx.PKR) {
+    try {
+      const j = await fetchJSON('https://open.er-api.com/v6/latest/USD');
+      if (j && j.result === 'success' && j.rates && j.rates.AED > 0) {
+        for (const c of ['USD', 'SAR', 'GBP', 'PKR', 'INR']) {
+          if (!fx[c] && j.rates[c] > 0) fx[c] = Math.round(j.rates[c] / j.rates.AED * 100000) / 100000;
+        }
+      }
+    } catch (e) { /* fall through to constants */ }
+  }
+  if (!fx.USD) fx.USD = 1 / PEG;          /* the dirham is pegged to the dollar */
+  if (!fx.SAR) fx.SAR = 3.75 / PEG;       /* the riyal is pegged too */
+  if (!fx.PKR && midPkr > 0) fx.PKR = midPkr;
+  if (!fx.INR && midInr > 0) fx.INR = midInr;
+  return fx;
+}
+
+async function updateCountryPages(ctx) {
+  const D = ctx.D, spot = ctx.spot24, svAed = ctx.sv;
+  let template;
+  try { template = await readFile(path.join(REPO_ROOT, 'tools', 'country-template.html'), 'utf8'); }
+  catch (e) { console.error('WARN: country template missing — skipping country pages.'); return; }
+  const fx = await wgCountryFx(ctx.midInr, ctx.midPkr);
+  const K = (base, karat) => base * karat / 24;
+  const APPROX_SRC = '<b>Approximate rate.</b> Based on the international spot price, converted at the mid-market exchange rate. This is the metal value only: local jewellers add making charges, taxes and premiums, so shop prices will be higher.';
+
+  const configs = [
+    { slug: 'india', name: 'India', make() {
+      const board = ctx.in24 > 0 && ctx.in22 > 0 && fx.INR > 0;
+      if (!board && !(fx.INR > 0)) return null;
+      let k24, k22, k21, k18, src;
+      if (board) {
+        k24 = ctx.in24; k22 = ctx.in22; k21 = Math.round(ctx.in24 * 21 / 24); k18 = Math.round(ctx.in24 * 18 / 24);
+        src = '<b>Source:</b> Kochi jeweller board rate, published via GoldPricesIndia — India\u2019s retail rate including customs duty and 3% GST. 21K and 18K are calculated from the board 24K rate by purity (21/24 and 18/24). Silver follows the international spot price. Making charges are extra.';
+      } else {
+        const b = spot * fx.INR;
+        k24 = Math.round(b); k22 = Math.round(K(b, 22)); k21 = Math.round(K(b, 21)); k18 = Math.round(K(b, 18));
+        src = APPROX_SRC;
+      }
+      const sv = svAed * fx.INR;
+      return {
+        title: 'Gold Rate Today in India \u2014 24K \u20B9' + wgFmtIN0(k24) + '/g, 22K \u20B9' + wgFmtIN0(k22) + '/g (' + D.short + ')',
+        desc: 'Gold rate today in India (' + D.short + '): 24K \u20B9' + wgFmtIN0(k24) + ' per gram, 22K \u20B9' + wgFmtIN0(k22) + ' per gram, per 10 g and per pavan (8 g). Kochi jeweller board rate including duty and GST.',
+        h1: 'Gold Rate Today in <span class="g">India</span>',
+        headlabel: '24K Gold \u00B7 Per Gram \u00B7 India',
+        headline: '\u20B9' + wgFmtIN0(k24),
+        subline: 'Per 10 grams: \u20B9' + wgFmtIN0(k24 * 10) + ' \u00B7 Per pavan (8 g): \u20B9' + wgFmtIN0(k24 * 8) + ' \u00B7 22K: \u20B9' + wgFmtIN0(k22) + ' per gram',
+        table: wgTable(['Karat', 'Per gram', 'Per 10 g', 'Per pavan (8 g)'], [
+          ['24K', '\u20B9' + wgFmtIN0(k24), '\u20B9' + wgFmtIN0(k24 * 10), '\u20B9' + wgFmtIN0(k24 * 8)],
+          ['22K', '\u20B9' + wgFmtIN0(k22), '\u20B9' + wgFmtIN0(k22 * 10), '\u20B9' + wgFmtIN0(k22 * 8)],
+          ['21K', '\u20B9' + wgFmtIN0(k21), '\u20B9' + wgFmtIN0(k21 * 10), '\u20B9' + wgFmtIN0(k21 * 8)],
+          ['18K', '\u20B9' + wgFmtIN0(k18), '\u20B9' + wgFmtIN0(k18 * 10), '\u20B9' + wgFmtIN0(k18 * 8)]]),
+        silver: '<p class="silver-line">Silver (international spot): <b>\u20B9' + wgFmtIN2(sv) + '</b> per gram</p>',
+        source: src,
+        intro: '<p>India is the world\u2019s biggest gold-buying nation, and its price is not a simple conversion of the international rate. Gold imported into India carries customs duty, and jewellery is sold with 3% GST on top \u2014 both are already included in the Kochi jeweller board rate shown above, which is why India\u2019s retail rate sits higher than the pure international price of the same gold.</p><p>Rates are given per gram, per 10 grams and per pavan \u2014 one pavan (a sovereign) is 8 grams, still the everyday unit for coins and jewellery across South India. The board rate is the day\u2019s gold value; your jeweller adds making charges, typically 5\u201325% for jewellery, at the time of purchase.</p>',
+        faq: [
+          ['Why is the India rate higher than the international price?', 'India\u2019s retail rate includes import customs duty and 3% GST, which the international spot price does not carry. Most of that gap is taxes, not jeweller profit.'],
+          ['What is a pavan of gold?', 'One pavan, also called a sovereign, is 8 grams of gold. It is the traditional unit for gold coins and much jewellery in Kerala and Tamil Nadu.'],
+          ['Does the Kochi board rate include making charges?', 'No. The board rate is the value of the gold itself for the day. Jewellers add making charges on top \u2014 commonly 5\u201325% depending on the design \u2014 plus GST on those charges.'],
+          ['How often is this page updated?', 'Several times a day, whenever the underlying board and market data is refreshed, so the rates here are never more than a few hours old.']],
+        dispK24: k24, dispSv: Math.round(sv * 100) / 100, fmtD: wgFmtIN0 };
+    } },
+    { slug: 'saudi-arabia', name: 'Saudi Arabia', make() {
+      if (!(fx.SAR > 0)) return null;
+      const b = spot * fx.SAR;
+      const g = (k) => Math.round(K(b, k) * 100) / 100;
+      const sv = svAed * fx.SAR;
+      return {
+        title: 'Gold Rate Today in Saudi Arabia \u2014 24K SAR ' + wgFmt2(g(24)) + '/g (' + D.short + ')',
+        desc: 'Gold rate today in Saudi Arabia (' + D.short + '): 24K SAR ' + wgFmt2(g(24)) + ' per gram, 22K SAR ' + wgFmt2(g(22)) + ', 21K SAR ' + wgFmt2(g(21)) + ' \u2014 spot-derived estimates in riyals, updated several times a day.',
+        h1: 'Gold Rate Today in <span class="g">Saudi Arabia</span>',
+        headlabel: '24K Gold \u00B7 Per Gram \u00B7 Saudi Arabia',
+        headline: 'SAR ' + wgFmt2(g(24)),
+        subline: 'Per troy ounce: SAR ' + wgFmt2(g(24) * TROY) + ' \u00B7 21K: SAR ' + wgFmt2(g(21)) + ' per gram \u00B7 22K: SAR ' + wgFmt2(g(22)) + ' per gram',
+        table: wgTable(['Karat', 'Per gram', 'Per troy ounce'], [
+          ['24K', 'SAR ' + wgFmt2(g(24)), 'SAR ' + wgFmt2(g(24) * TROY)],
+          ['22K', 'SAR ' + wgFmt2(g(22)), 'SAR ' + wgFmt2(g(22) * TROY)],
+          ['21K', 'SAR ' + wgFmt2(g(21)), 'SAR ' + wgFmt2(g(21) * TROY)],
+          ['18K', 'SAR ' + wgFmt2(g(18)), 'SAR ' + wgFmt2(g(18) * TROY)]]),
+        silver: '<p class="silver-line">Silver (international spot): <b>SAR ' + wgFmt2(sv) + '</b> per gram</p>',
+        source: APPROX_SRC,
+        intro: '<p>Saudi Arabia is the Gulf\u2019s largest gold market, and 21K is its signature jewellery karat \u2014 most Saudi jewellery is made in 21K, with 24K traded mainly as bars and coins and 22K also common. Prices in the Kingdom track the international spot market closely, converted into riyals.</p><p>The values above are spot-derived estimates of the metal value, before the making charges Saudi jewellers add per gram.</p>',
+        faq: [
+          ['Which karat is most popular in Saudi Arabia?', '21K. Most jewellery sold in the Kingdom is 21K; 24K is bought mainly as bars and coins, and 22K is also widely available.'],
+          ['Are these the exact prices in Riyadh or Jeddah shops?', 'No \u2014 they are spot-derived estimates of the metal value. Shops add making charges per gram, so the price you pay will be higher.'],
+          ['How are making charges applied in Saudi Arabia?', 'Jewellers add a making charge per gram on top of the day\u2019s gold value. It varies with the design \u2014 plain pieces cost less per gram, detailed work costs more \u2014 so ask for the per-gram charge before you buy.']],
+        dispK24: g(24), dispSv: Math.round(sv * 100) / 100, fmtD: wgFmt2 };
+    } },
+    { slug: 'pakistan', name: 'Pakistan', make() {
+      if (!(fx.PKR > 0)) return null;
+      const b = spot * fx.PKR;
+      const g = (k) => Math.round(K(b, k));
+      const sv = svAed * fx.PKR;
+      return {
+        title: 'Gold Rate Today in Pakistan \u2014 24K Rs ' + wgFmt0(g(24) * WG_TOLA) + '/tola, Rs ' + wgFmt0(g(24)) + '/g (' + D.short + ')',
+        desc: 'Gold rate today in Pakistan (' + D.short + '): 24K Rs ' + wgFmt0(g(24) * WG_TOLA) + ' per tola and Rs ' + wgFmt0(g(24)) + ' per gram \u2014 spot-derived estimates in rupees, updated several times a day.',
+        h1: 'Gold Rate Today in <span class="g">Pakistan</span>',
+        headlabel: '24K Gold \u00B7 Per Gram \u00B7 Pakistan',
+        headline: 'Rs ' + wgFmt0(g(24)),
+        subline: 'Per tola (11.664 g): Rs ' + wgFmt0(g(24) * WG_TOLA) + ' \u00B7 22K: Rs ' + wgFmt0(g(22)) + ' per gram',
+        table: wgTable(['Karat', 'Per gram', 'Per tola'], [
+          ['24K', 'Rs ' + wgFmt0(g(24)), 'Rs ' + wgFmt0(g(24) * WG_TOLA)],
+          ['22K', 'Rs ' + wgFmt0(g(22)), 'Rs ' + wgFmt0(g(22) * WG_TOLA)],
+          ['21K', 'Rs ' + wgFmt0(g(21)), 'Rs ' + wgFmt0(g(21) * WG_TOLA)],
+          ['18K', 'Rs ' + wgFmt0(g(18)), 'Rs ' + wgFmt0(g(18) * WG_TOLA)]]),
+        silver: '<p class="silver-line">Silver (international spot): <b>Rs ' + wgFmt0(sv) + '</b> per gram</p>',
+        source: APPROX_SRC,
+        intro: '<p>In Pakistan, gold is still quoted the way it has been for generations: per tola. One tola is 11.664 grams, and every sarafa market from Karachi to Lahore prices bars, coins and jewellery in tolas first \u2014 so this page gives both per-tola and per-gram rates.</p><p>Local sarafa prices follow the international market converted into rupees, plus a local premium that moves during the day. The figures here are spot-derived estimates; the Karachi board usually sits somewhat higher. 24K is traded as bars and coins, while most jewellery is 22K or 21K.</p>',
+        faq: [
+          ['How many grams are in one tola?', 'One tola is 11.664 grams (exactly 11.6638 g). Pakistan\u2019s sarafa markets quote gold per tola first, and per gram second.'],
+          ['Why is the Karachi rate higher than this page?', 'Sarafa markets add a local premium over the international conversion, and the rupee rate moves during the day. This page shows the pure spot-derived value, so the Karachi board normally sits above it.'],
+          ['Which karats are sold in Pakistan?', '24K for bars and coins, and 22K or 21K for most jewellery.']],
+        dispK24: g(24), dispSv: Math.round(sv), fmtD: wgFmt0 };
+    } },
+    { slug: 'uk', name: 'UK', crumb: 'United Kingdom', make() {
+      if (!(fx.GBP > 0)) return null;
+      const b = spot * fx.GBP;
+      const g = (k) => Math.round(K(b, k) * 100) / 100;
+      const sv = svAed * fx.GBP;
+      return {
+        title: 'Gold Price Today in the UK \u2014 24K \u00A3' + wgFmt2(g(24)) + '/g, \u00A3' + wgFmt2(g(24) * TROY) + '/oz (' + D.short + ')',
+        desc: 'Gold price today in the UK (' + D.short + '): 24K \u00A3' + wgFmt2(g(24)) + ' per gram and \u00A3' + wgFmt2(g(24) * TROY) + ' per troy ounce \u2014 spot-derived values in pounds, updated several times a day.',
+        h1: 'Gold Price Today in the <span class="g">UK</span>',
+        headlabel: '24K Gold \u00B7 Per Gram \u00B7 United Kingdom',
+        headline: '\u00A3' + wgFmt2(g(24)),
+        subline: 'Per troy ounce: \u00A3' + wgFmt2(g(24) * TROY) + ' \u00B7 22K: \u00A3' + wgFmt2(g(22)) + ' per gram \u00B7 18K: \u00A3' + wgFmt2(g(18)) + ' per gram',
+        table: wgTable(['Karat', 'Per gram', 'Per troy ounce'], [
+          ['24K', '\u00A3' + wgFmt2(g(24)), '\u00A3' + wgFmt2(g(24) * TROY)],
+          ['22K', '\u00A3' + wgFmt2(g(22)), '\u00A3' + wgFmt2(g(22) * TROY)],
+          ['21K', '\u00A3' + wgFmt2(g(21)), '\u00A3' + wgFmt2(g(21) * TROY)],
+          ['18K', '\u00A3' + wgFmt2(g(18)), '\u00A3' + wgFmt2(g(18) * TROY)]]),
+        silver: '<p class="silver-line">Silver (international spot): <b>\u00A3' + wgFmt2(sv) + '</b> per gram</p>',
+        source: APPROX_SRC,
+        intro: '<p>London is the home of the world gold market \u2014 the LBMA benchmark priced here still anchors global trading. UK retail prices are quoted per gram for jewellery and per troy ounce (31.1035 g) for bars and coins, as in the table above.</p><p>Investment-grade gold bars and coins are free of VAT in the UK, and British legal-tender coins such as Britannias and Sovereigns are also exempt from Capital Gains Tax for UK residents. Jewellery carries VAT and retailer margins on top of the metal values shown, and dealers buy back below spot.</p>',
+        faq: [
+          ['Is there VAT on gold in the UK?', 'Investment-grade gold bars and coins are VAT-free in the UK. Gold jewellery is charged VAT at the standard rate, on top of the metal value.'],
+          ['What is a troy ounce?', 'The bullion market\u2019s weight unit: 1 troy ounce = 31.1035 grams. Bars and coins are priced per troy ounce; jewellery is usually priced per gram.'],
+          ['Are these dealer prices?', 'No. They are spot-derived metal values. Dealers sell above spot and buy back below it \u2014 the difference is their spread.']],
+        dispK24: g(24), dispSv: Math.round(sv * 100) / 100, fmtD: wgFmt2 };
+    } },
+    { slug: 'usa', name: 'USA', crumb: 'United States', make() {
+      if (!(fx.USD > 0)) return null;
+      const b = spot * fx.USD;
+      const g = (k) => Math.round(K(b, k) * 100) / 100;
+      const sv = svAed * fx.USD;
+      return {
+        title: 'Gold Price Today in the USA \u2014 24K $' + wgFmt2(g(24)) + '/g, $' + wgFmt2(g(24) * TROY) + '/oz (' + D.short + ')',
+        desc: 'Gold price today in the USA (' + D.short + '): 24K $' + wgFmt2(g(24)) + ' per gram and $' + wgFmt2(g(24) * TROY) + ' per troy ounce \u2014 spot-derived values in dollars, updated several times a day.',
+        h1: 'Gold Price Today in the <span class="g">USA</span>',
+        headlabel: '24K Gold \u00B7 Per Gram \u00B7 United States',
+        headline: '$' + wgFmt2(g(24)),
+        subline: 'Per troy ounce: $' + wgFmt2(g(24) * TROY) + ' \u00B7 22K: $' + wgFmt2(g(22)) + ' per gram \u00B7 18K: $' + wgFmt2(g(18)) + ' per gram',
+        table: wgTable(['Karat', 'Per gram', 'Per troy ounce'], [
+          ['24K', '$' + wgFmt2(g(24)), '$' + wgFmt2(g(24) * TROY)],
+          ['22K', '$' + wgFmt2(g(22)), '$' + wgFmt2(g(22) * TROY)],
+          ['21K', '$' + wgFmt2(g(21)), '$' + wgFmt2(g(21) * TROY)],
+          ['18K', '$' + wgFmt2(g(18)), '$' + wgFmt2(g(18) * TROY)]]),
+        silver: '<p class="silver-line">Silver (international spot): <b>$' + wgFmt2(sv) + '</b> per gram</p>',
+        source: APPROX_SRC,
+        intro: '<p>The United States prices gold off the New York spot market in dollars per troy ounce; the table converts that benchmark into per-gram prices for the karats American buyers meet most \u2014 24K for bars and coins, and 22K, 21K and 18K for jewellery. Most US jewellery is 14K, chosen because the harder alloy wears better day to day.</p><p>The values shown are metal values from the spot price. Coin dealers add a premium over spot, jewellers add their margin, and sales tax on gold depends on your state \u2014 many states exempt bullion, others tax it.</p>',
+        faq: [
+          ['Why is most US jewellery 14K?', '14K gold is 58.5% pure gold alloyed with harder metals, so it resists scratches and wear better than 18K or 24K. It became the standard for everyday American jewellery.'],
+          ['How much over spot do gold coins sell for?', 'Popular bullion coins like the American Eagle usually sell a few percent above the spot price; rarer or collectible coins can carry much larger premiums.'],
+          ['Is there sales tax on gold in the US?', 'It depends on the state. Many states exempt investment bullion from sales tax, others tax it fully or above a threshold \u2014 check your state\u2019s rule before a large purchase.']],
+        dispK24: g(24), dispSv: Math.round(sv * 100) / 100, fmtD: wgFmt2 };
+    } }
+  ];
+
+  const NAVITEMS = [['/', 'Home'], ['/india/', 'India'], ['/saudi-arabia/', 'Saudi Arabia'], ['/pakistan/', 'Pakistan'], ['/uk/', 'UK'], ['/usa/', 'USA']];
+  const LONGNAMES = { india: 'India', 'saudi-arabia': 'Saudi Arabia', pakistan: 'Pakistan', uk: 'the UK', usa: 'the USA' };
+  let changed = false;
+  for (const cfg of configs) {
+    let data = null;
+    try { data = cfg.make(); } catch (e) { console.error('WARN: country build failed for ' + cfg.slug + ': ' + e.message); }
+    if (!data) { console.error('WARN: no data for country page /' + cfg.slug + '/ — skipping (nothing invented).'); continue; }
+    const dir = path.join(REPO_ROOT, cfg.slug);
+    const file = path.join(dir, 'index.html');
+    const rolled = await wgRollPrev(file, D.short);
+    const chip = wgChip(data.dispK24, rolled && rolled.p ? rolled.p.k24 : null, data.fmtD);
+    const wg = { d: D.short, v: { k24: data.dispK24, sv: data.dispSv }, p: rolled ? rolled.p : null, pd: rolled ? rolled.pd : null };
+    const canon = 'https://worldgoldratetoday.com/' + cfg.slug + '/';
+    const nav = NAVITEMS.map(([href, lab]) => '<a href="' + href + '"' + (href === '/' + cfg.slug + '/' ? ' class="on"' : '') + '>' + lab + '</a>').join('');
+    const others = configs.filter((c) => c.slug !== cfg.slug);
+    const subs = {
+      TITLE: data.title, DESC: data.desc, CANON: canon,
+      CRUMBJSON: wgCrumbJson(LONGNAMES[cfg.slug] || cfg.name, canon), FAQJSON: wgFaqJson(data.faq),
+      NAV: nav, CRUMBNAME: cfg.crumb || cfg.name, H1: data.h1,
+      DATELINE: 'Rates for ' + D.full + ' \u00B7 refreshed several times a day',
+      HEADLABEL: data.headlabel, HEADLINE: data.headline, CHIP: chip, SUBLINE: data.subline,
+      TABLE: data.table, SILVER: data.silver,
+      SOURCE: '<div class="srcbox">' + data.source + '</div>',
+      INTRO: data.intro, FAQ: wgFaqHtml(data.faq),
+      ALSOLINKS: others.map((c) => '<a href="/' + c.slug + '/">' + c.name + ' gold rate</a>').join(' \u00B7 ') + ' \u00B7 <a href="/">Home</a>',
+      FOOTLINKS: others.map((c) => '<a href="/' + c.slug + '/">' + c.name + ' gold rate</a>').join(''),
+      WGDATA: JSON.stringify(wg)
+    };
+    let page = template;
+    for (const [k, v] of Object.entries(subs)) page = page.split('{{' + k + '}}').join(String(v));
+    if (page.includes('{{')) { console.error('WARN: unresolved token in /' + cfg.slug + '/ — skipping write.'); continue; }
+    await mkdir(dir, { recursive: true });
+    let old = null;
+    try { old = await readFile(file, 'utf8'); } catch (e) { /* first build */ }
+    if (old !== page) { await writeFile(file, page, 'utf8'); changed = true; console.log('Country page updated: /' + cfg.slug + '/ (24K ' + data.dispK24 + '/g)'); }
+  }
+
+  /* sitemap: homepage + country pages, lastmod = today (Dubai) */
+  const iso = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dubai', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  const smUrls = [['https://worldgoldratetoday.com/', '1.0']].concat(configs.map((c) => ['https://worldgoldratetoday.com/' + c.slug + '/', '0.9']));
+  const sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+    smUrls.map(([loc, pr]) => '  <url>\n    <loc>' + loc + '</loc>\n    <lastmod>' + iso + '</lastmod>\n    <changefreq>daily</changefreq>\n    <priority>' + pr + '</priority>\n  </url>').join('\n') + '\n</urlset>\n';
+  const smFile = path.join(REPO_ROOT, 'sitemap.xml');
+  let oldSm = null;
+  try { oldSm = await readFile(smFile, 'utf8'); } catch (e) { /* create it */ }
+  if (oldSm !== sm) { await writeFile(smFile, sm, 'utf8'); changed = true; console.log('Sitemap updated (' + smUrls.length + ' URLs, lastmod ' + iso + ').'); }
+
+  /* On GitHub Actions, commit + push the country pages and sitemap
+     from inside the robot: the workflow's own commit step only adds
+     index.html, so without this the generated pages would die with
+     the runner. Locally (and in QC runs) the files are just written
+     and the normal snapshot push carries them. Fail-soft. */
+  if (changed && process.env.GITHUB_ACTIONS === 'true') {
+    try {
+      const paths = configs.map((c) => c.slug).concat(['sitemap.xml']);
+      const status = execFileSync('git', ['status', '--porcelain', '--'].concat(paths), { cwd: REPO_ROOT, encoding: 'utf8' });
+      if (status.trim()) {
+        execFileSync('git', ['add', '--'].concat(paths), { cwd: REPO_ROOT });
+        execFileSync('git', ['-c', 'user.name=github-actions[bot]', '-c', 'user.email=github-actions[bot]@users.noreply.github.com', 'commit', '-m', 'Auto-update: country pages + sitemap'], { cwd: REPO_ROOT });
+        execFileSync('git', ['push'], { cwd: REPO_ROOT });
+        console.log('Country pages + sitemap committed and pushed by the robot.');
+      }
+    } catch (e) { console.error('WARN: country-page self-commit failed (files remain written locally): ' + e.message); }
+  }
 }
 
 main().catch((e) => fail(e && e.message ? e.message : String(e)));
