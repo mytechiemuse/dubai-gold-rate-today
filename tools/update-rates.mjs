@@ -67,7 +67,13 @@
  *      value and the previous recorded day's, rolled forward on the
  *      Dubai date change exactly like pk* — that powers each page's
  *      day-change chip (hidden until a previous day exists; nothing is
- *      invented). The sitemap's <lastmod> is refreshed to today. On
+ *      invented). The wg-data snapshot stores the FULL per-karat
+ *      per-gram values (k24/k22/k21/k18/sv), and every page — homepage
+ *      included (section 1e) — renders simple "Today vs Yesterday"
+ *      tables per karat from the rolled snapshot: a karat's table
+ *      appears only when a real previous-day value exists for it, and
+ *      until then a "starts tomorrow" note shows instead. Nothing is
+ *      ever fabricated. The sitemap's <lastmod> is refreshed to today. On
  *      GitHub Actions the robot also commits + pushes the country pages
  *      and sitemap itself (the workflow's commit step only adds
  *      index.html); locally it just writes the files. Fail-soft: any
@@ -384,6 +390,27 @@ async function main() {
     } else console.error('NOTE: optional pattern skipped (todayMove strip).');
   }
 
+  /* ---- 1e) "Today vs Yesterday" tables (homepage): one simple table
+     per karat (24K/22K/21K/18K + silver), rows 1 g / 8 g / 10 g, baked
+     from the same board (k*) and previous-day board (pk*) as the strip
+     above \u2014 real recorded values only, change computed from the
+     rounded displayed values so the maths adds up on the page. The
+     block lives between YT markers in the home pane, below the board.
+     Optional pattern, like the strip. ---- */
+  {
+    const aedFmt = (v) => 'AED ' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const ytW = [[1, '1 gram'], [8, '8 grams'], [10, '10 grams']];
+    let ytCards = '';
+    for (const [lab, cur, prev] of [['24K', k24, pk.k24], ['22K', k22, pk.k22], ['21K', k21, pk.k21], ['18K', k18, pk.k18]]) {
+      ytCards += wgYtCard(lab + ' Gold', ytW, cur, prev, aedFmt, r2);
+    }
+    ytCards += wgYtCard('Silver', ytW, sv, pk.sv, aedFmt, r2);
+    const ytHtml = '<!--YT-BEGIN-->' + wgYtWrap(ytCards, 'Dubai Jewellery Group board rates: today side by side with yesterday\u2019s closing board, so anyone can see at a glance whether gold went up or down \u2014 and by how much.') + '<!--YT-END-->';
+    if (/<!--YT-BEGIN-->[\s\S]*?<!--YT-END-->/.test(out)) {
+      out = out.replace(/<!--YT-BEGIN-->[\s\S]*?<!--YT-END-->/, ytHtml);
+    } else console.error('NOTE: optional pattern skipped (YT tables).');
+  }
+
   /* ---- 2) mid-market FX for the hero currency strip ---- */
   const xrM = out.match(/\/\*XRATES-BEGIN\*\/([\s\S]*?)\/\*XRATES-END\*\//);
   if (!xrM) fail('XRATES block not found in index.html — refusing to guess.');
@@ -551,6 +578,39 @@ function wgChip(cur, prev, fmtD) {
   if (!dv) return '';
   return ' <span class="chip ' + (dv > 0 ? 'up' : 'dn') + '" title="Change since the previous day, per gram">' + (dv > 0 ? '\u25B2 +' : '\u25BC \u2212') + fmtD(Math.abs(dv)) + '</span>';
 }
+/* ---- "Today vs Yesterday" tables (v28) ----
+   One simple table per karat: Weight | Today | Yesterday | Change,
+   in plain words and big type, so anyone can read it at a glance.
+   A card renders ONLY when a real previous-day per-gram value exists
+   for that karat — otherwise the section falls back to a "starts
+   tomorrow" note. Change is computed from the ROUNDED displayed
+   values, so the visible maths always adds up exactly. */
+function wgYtCard(head, weights, curPer, prevPer, fmt, rnd) {
+  if (!(prevPer > 0) || !(curPer > 0)) return '';
+  let rows = '';
+  for (const [w, lab] of weights) {
+    const t = rnd(curPer * w), y = rnd(prevPer * w), dv = rnd(t - y);
+    const chg = dv > 0 ? '<span class="yt-up">\u25B2 +' + fmt(dv) + '</span>'
+      : dv < 0 ? '<span class="yt-dn">\u25BC \u2212' + fmt(-dv) + '</span>'
+      : '<span class="yt-flat">\u2014</span>';
+    rows += '<tr><td>' + lab + '</td><td>' + fmt(t) + '</td><td>' + fmt(y) + '</td><td>' + chg + '</td></tr>';
+  }
+  return '<div class="yt-card"><h3>' + head + '</h3><table class="yt"><thead><tr><th>Weight</th><th>Today</th><th>Yesterday</th><th>Change</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+}
+function wgYtWrap(cards, note) {
+  if (!cards) return '<section class="ytwrap" aria-label="Rates today versus yesterday"><h2 class="yt-h">Today vs Yesterday</h2><p class="yt-note">We record each day\u2019s rates as they happen \u2014 the Today vs Yesterday tables start here tomorrow, with real recorded rates only.</p></section>';
+  return '<section class="ytwrap" aria-label="Rates today versus yesterday"><h2 class="yt-h">Today vs Yesterday</h2>' + (note ? '<p class="yt-note">' + note + '</p>' : '') + '<div class="yt-grid">' + cards + '</div></section>';
+}
+const WG_KKEY = { '24K': 'k24', '22K': 'k22', '21K': 'k21', '18K': 'k18' };
+const WG_YT_R2 = (v) => Math.round(v * 100) / 100;
+const WG_YTCFG = {
+  'india':        { w: [[1, '1 gram'], [8, '8 grams'], [10, '10 grams']], fmt: (v) => '\u20B9' + wgFmtIN0(v), rnd: (v) => Math.round(v), svFmt: (v) => '\u20B9' + wgFmtIN2(v), svRnd: WG_YT_R2 },
+  'saudi-arabia': { w: [[1, '1 gram'], [TROY, '1 troy oz']], fmt: (v) => 'SAR ' + wgFmt2(v), rnd: WG_YT_R2, svFmt: (v) => 'SAR ' + wgFmt2(v), svRnd: WG_YT_R2 },
+  'pakistan':     { w: [[1, '1 gram'], [WG_TOLA, '1 tola']], fmt: (v) => 'Rs ' + wgFmt0(v), rnd: (v) => Math.round(v), svFmt: (v) => 'Rs ' + wgFmt0(v), svRnd: (v) => Math.round(v) },
+  'uk':           { w: [[1, '1 gram'], [TROY, '1 troy oz']], fmt: (v) => '\u00A3' + wgFmt2(v), rnd: WG_YT_R2, svFmt: (v) => '\u00A3' + wgFmt2(v), svRnd: WG_YT_R2 },
+  'usa':          { w: [[1, '1 gram'], [TROY, '1 troy oz']], fmt: (v) => '$' + wgFmt2(v), rnd: WG_YT_R2, svFmt: (v) => '$' + wgFmt2(v), svRnd: WG_YT_R2 }
+};
+
 function wgTable(headers, rows) {
   let h = '<table class="rates"><thead><tr>' + headers.map((x) => '<th>' + x + '</th>').join('') + '</tr></thead><tbody>';
   rows.forEach((r, i) => {
@@ -649,6 +709,7 @@ async function updateCountryPages(ctx) {
           ['What is a pavan of gold?', 'One pavan, also called a sovereign, is 8 grams of gold. It is the traditional unit for gold coins and much jewellery in Kerala and Tamil Nadu.'],
           ['Does the Kochi board rate include making charges?', 'No. The board rate is the value of the gold itself for the day. Jewellers add making charges on top \u2014 commonly 5\u201325% depending on the design \u2014 plus GST on those charges.'],
           ['How often is this page updated?', 'Several times a day, whenever the underlying board and market data is refreshed, so the rates here are never more than a few hours old.']],
+        karats: [['24K', k24], ['22K', k22], ['21K', k21], ['18K', k18]],
         dispK24: k24, dispSv: Math.round(sv * 100) / 100, fmtD: wgFmtIN0 };
     } },
     { slug: 'saudi-arabia', name: 'Saudi Arabia', make() {
@@ -675,6 +736,7 @@ async function updateCountryPages(ctx) {
           ['Which karat is most popular in Saudi Arabia?', '21K. Most jewellery sold in the Kingdom is 21K; 24K is bought mainly as bars and coins, and 22K is also widely available.'],
           ['Are these the exact prices in Riyadh or Jeddah shops?', 'No \u2014 they are spot-derived estimates of the metal value. Shops add making charges per gram, so the price you pay will be higher.'],
           ['How are making charges applied in Saudi Arabia?', 'Jewellers add a making charge per gram on top of the day\u2019s gold value. It varies with the design \u2014 plain pieces cost less per gram, detailed work costs more \u2014 so ask for the per-gram charge before you buy.']],
+        karats: [['24K', g(24)], ['22K', g(22)], ['21K', g(21)], ['18K', g(18)]],
         dispK24: g(24), dispSv: Math.round(sv * 100) / 100, fmtD: wgFmt2 };
     } },
     { slug: 'pakistan', name: 'Pakistan', make() {
@@ -701,6 +763,7 @@ async function updateCountryPages(ctx) {
           ['How many grams are in one tola?', 'One tola is 11.664 grams (exactly 11.6638 g). Pakistan\u2019s sarafa markets quote gold per tola first, and per gram second.'],
           ['Why is the Karachi rate higher than this page?', 'Sarafa markets add a local premium over the international conversion, and the rupee rate moves during the day. This page shows the pure spot-derived value, so the Karachi board normally sits above it.'],
           ['Which karats are sold in Pakistan?', '24K for bars and coins, and 22K or 21K for most jewellery.']],
+        karats: [['24K', g(24)], ['22K', g(22)], ['21K', g(21)], ['18K', g(18)]],
         dispK24: g(24), dispSv: Math.round(sv), fmtD: wgFmt0 };
     } },
     { slug: 'uk', name: 'UK', crumb: 'United Kingdom', make() {
@@ -727,6 +790,7 @@ async function updateCountryPages(ctx) {
           ['Is there VAT on gold in the UK?', 'Investment-grade gold bars and coins are VAT-free in the UK. Gold jewellery is charged VAT at the standard rate, on top of the metal value.'],
           ['What is a troy ounce?', 'The bullion market\u2019s weight unit: 1 troy ounce = 31.1035 grams. Bars and coins are priced per troy ounce; jewellery is usually priced per gram.'],
           ['Are these dealer prices?', 'No. They are spot-derived metal values. Dealers sell above spot and buy back below it \u2014 the difference is their spread.']],
+        karats: [['24K', g(24)], ['22K', g(22)], ['21K', g(21)], ['18K', g(18)]],
         dispK24: g(24), dispSv: Math.round(sv * 100) / 100, fmtD: wgFmt2 };
     } },
     { slug: 'usa', name: 'USA', crumb: 'United States', make() {
@@ -753,6 +817,7 @@ async function updateCountryPages(ctx) {
           ['Why is most US jewellery 14K?', '14K gold is 58.5% pure gold alloyed with harder metals, so it resists scratches and wear better than 18K or 24K. It became the standard for everyday American jewellery.'],
           ['How much over spot do gold coins sell for?', 'Popular bullion coins like the American Eagle usually sell a few percent above the spot price; rarer or collectible coins can carry much larger premiums.'],
           ['Is there sales tax on gold in the US?', 'It depends on the state. Many states exempt investment bullion from sales tax, others tax it fully or above a threshold \u2014 check your state\u2019s rule before a large purchase.']],
+        karats: [['24K', g(24)], ['22K', g(22)], ['21K', g(21)], ['18K', g(18)]],
         dispK24: g(24), dispSv: Math.round(sv * 100) / 100, fmtD: wgFmt2 };
     } }
   ];
@@ -781,7 +846,21 @@ async function updateCountryPages(ctx) {
     const file = path.join(dir, 'index.html');
     const rolled = await wgRollPrev(file, D.short);
     const chip = wgChip(data.dispK24, rolled && rolled.p ? rolled.p.k24 : null, data.fmtD);
-    const wg = { d: D.short, v: { k24: data.dispK24, sv: data.dispSv }, p: rolled ? rolled.p : null, pd: rolled ? rolled.pd : null };
+    const prevSnap = rolled ? rolled.p : null;
+    const vFull = {};
+    for (const [lab, val] of data.karats) vFull[WG_KKEY[lab]] = val;
+    const wg = { d: D.short, v: { k24: vFull.k24, k22: vFull.k22, k21: vFull.k21, k18: vFull.k18, sv: data.dispSv }, p: prevSnap, pd: rolled ? rolled.pd : null };
+    /* Today vs Yesterday tables for this page: a karat's card renders
+       only when the rolled snapshot holds a real previous-day value
+       for it (older snapshots carry k24/sv only \u2014 the rest join
+       from tomorrow). Silver gets a single per-gram row. */
+    let ytCards = '';
+    const ytCfg = WG_YTCFG[cfg.slug];
+    if (ytCfg) {
+      for (const [lab, val] of data.karats) ytCards += wgYtCard(lab + ' Gold', ytCfg.w, val, prevSnap ? prevSnap[WG_KKEY[lab]] : null, ytCfg.fmt, ytCfg.rnd);
+      ytCards += wgYtCard('Silver', [[1, '1 gram']], data.dispSv, prevSnap ? prevSnap.sv : null, ytCfg.svFmt, ytCfg.svRnd);
+    }
+    const ytHtml = wgYtWrap(ytCards, 'Yesterday\u2019s rates are the last rates recorded on the previous day. The change is shown for each weight, in this country\u2019s own currency.');
     const canon = 'https://worldgoldratetoday.com/' + cfg.slug + '/';
     const nav = NAVITEMS.map(([href, lab]) => '<a href="' + href + '"' + (href === '/' + cfg.slug + '/' ? ' class="on"' : '') + '>' + lab + '</a>').join('');
     const others = configs.filter((c) => c.slug !== cfg.slug);
@@ -797,6 +876,7 @@ async function updateCountryPages(ctx) {
       ALSOLINKS: others.map((c) => '<a href="/' + c.slug + '/">' + c.name + ' gold rate</a>').join(' \u00B7 ') + ' \u00B7 <a href="/">Home</a>',
       FOOTLINKS: others.map((c) => '<a href="/' + c.slug + '/">' + c.name + ' gold rate</a>').join(''),
       WGDATA: JSON.stringify(wg),
+      YTABLES: ytHtml,
       OCCSCENE: cfg.slug === 'india' ? 'india' : 'world',
       OCCRATE: occRateLine(cfg.slug, data)
     };

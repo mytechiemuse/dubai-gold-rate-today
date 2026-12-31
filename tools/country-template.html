@@ -156,12 +156,33 @@ html[data-theme="light"] .hb-val{color:#8a6a2f}
 .occ-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .occ-in{position:relative;z-index:2;display:flex;align-items:center;gap:16px;max-width:1180px;margin:0 auto;padding:8px 56px 8px 18px;min-height:64px}
 .occ-h{font-family:'Pinyon Script','Great Vibes','Snell Roundhand',cursive;font-size:37px;line-height:1.05;white-space:nowrap;background:linear-gradient(100deg,#fff3c4 0%,#f3d98b 35%,#e8a94e 60%,#ffe9a8 88%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#f3d98b;filter:drop-shadow(0 1px 6px rgba(255,180,60,.35))}
+.occ-lock{display:flex;align-items:baseline;gap:14px}
 .occ-l{font-family:var(--sans);font-weight:600;font-size:12.5px;color:#e8dcc0;margin-top:1px}
 .occ-year{font-family:'Cinzel Decorative','Cinzel',serif;font-weight:900;font-size:45px;line-height:1;letter-spacing:.02em;white-space:nowrap;background:linear-gradient(100deg,#ff2e88 0%,#ff5da2 26%,#ff7a59 55%,#ffb347 82%,#ff2e88 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#ff5da2;filter:drop-shadow(0 2px 8px rgba(255,80,140,.40));animation:occShine 4.5s linear infinite}
 @keyframes occShine{from{background-position:0% 0}to{background-position:220% 0}}
 .occ-x{position:absolute;top:50%;right:10px;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:1px solid rgba(207,161,79,.5);background:rgba(10,6,2,.55);color:#f7e7bb;font-size:19px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:3}
-@media(max-width:640px){.occ-in{gap:8px;padding:8px 58px 8px 14px;min-height:78px}.occ-txt{min-width:0}.occ-h{font-size:24px}.occ-year{font-size:30px;flex:none}.occ-l{font-size:11.5px}}
+@media(max-width:640px){.occ-in{gap:8px;padding:8px 58px 8px 14px;min-height:78px}.occ-lock{gap:9px}.occ-txt{min-width:0}.occ-h{font-size:24px}.occ-year{font-size:30px;flex:none}.occ-l{font-size:11.5px}}
 @media(prefers-reduced-motion:reduce){.occ-glow,.occ-year{animation:none}}
+/* ===== Today vs Yesterday tables (v28) ===== */
+.ytwrap{margin:26px 0 0}
+.yt-h{font-family:var(--display);font-weight:800;font-size:21px;text-transform:uppercase;letter-spacing:.04em;color:var(--gold3);margin:0 0 6px}
+.yt-note{color:var(--mut);font-size:14.5px;line-height:1.55;margin:0 0 14px;max-width:72ch}
+.yt-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:760px){.yt-grid{grid-template-columns:1fr}}
+.yt-card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:14px;padding:16px 18px 10px}
+.yt-card h3{font-family:var(--display);font-weight:800;font-size:17px;color:var(--gold2);margin:0 0 6px;letter-spacing:.04em}
+table.yt{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+table.yt th{font:700 11px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--mut);text-align:right;padding:8px 6px;border-bottom:1px solid var(--line)}
+table.yt th:first-child{text-align:left}
+table.yt td{padding:11px 6px;border-bottom:1px solid rgba(207,161,79,.13);text-align:right;font-size:16.5px;font-weight:600}
+table.yt td:first-child{text-align:left;color:var(--mut);font-weight:700;white-space:nowrap}
+table.yt tr:last-child td{border-bottom:none}
+.yt-up{color:#5fd06a;font-weight:800;white-space:nowrap}
+.yt-dn{color:#ff7d6e;font-weight:800;white-space:nowrap}
+.yt-flat{color:var(--mut);font-weight:700}
+@media(max-width:560px){table.yt td{font-size:14px;padding:10px 5px}table.yt th{padding:8px 5px}}
+html[data-theme="light"] .yt-up{color:#177245}
+html[data-theme="light"] .yt-dn{color:#c22e22}
 </style>
 </head>
 <body>
@@ -190,6 +211,7 @@ html[data-theme="light"] .hb-val{color:#8a6a2f}
 {{SILVER}}
 {{SOURCE}}
 </section>
+{{YTABLES}}
 <figure class="hero-photo"><img src="/gold-hero.svg" alt="Gold coins and a silver bar at a Dubai Gold Souk dealer" loading="lazy" width="960" height="440"><figcaption>Gold coins and a silver bar at a dealer in the Dubai Gold Souk. Photo: Wehwalt, Wikimedia Commons.</figcaption></figure>
 <div class="intro">{{INTRO}}</div>
 <h2 class="sec">Common questions</h2>
@@ -255,7 +277,7 @@ World Gold Rate Today — this page is refreshed several times a day from live m
   if(!occ)return;
   try{if(localStorage.getItem('wg-occ-off:'+occ.id)==='1')return;}catch(e){}
   var bar=document.createElement('div');bar.className='occ';bar.setAttribute('role','region');bar.setAttribute('aria-label',occ.heading+(occ.year?' '+occ.year:''));
-  bar.innerHTML='<img class="occ-img" src="'+occ.art+'" alt="" aria-hidden="true"><div class="occ-glow"></div><div class="occ-shade"></div><canvas class="occ-fx" aria-hidden="true"></canvas><div class="occ-in"><div class="occ-txt"><div class="occ-h"></div><div class="occ-l"><span class="occ-wish"></span> <span class="occ-rate"></span></div></div><div class="occ-year" aria-hidden="true"></div></div><button type="button" class="occ-x" aria-label="Dismiss banner">\u00D7</button>';
+  bar.innerHTML='<img class="occ-img" src="'+occ.art+'" alt="" aria-hidden="true"><div class="occ-glow"></div><div class="occ-shade"></div><canvas class="occ-fx" aria-hidden="true"></canvas><div class="occ-in"><div class="occ-txt"><div class="occ-lock"><span class="occ-h"></span><span class="occ-year" aria-hidden="true"></span></div><div class="occ-l"><span class="occ-wish"></span> <span class="occ-rate"></span></div></div></div><button type="button" class="occ-x" aria-label="Dismiss banner">\u00D7</button>';
   bar.querySelector('.occ-h').textContent=occ.heading;
   var yrEl=bar.querySelector('.occ-year');
   if(occ.year){yrEl.textContent=occ.year;}else{yrEl.style.display='none';}
