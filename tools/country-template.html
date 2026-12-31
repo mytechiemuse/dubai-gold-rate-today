@@ -239,7 +239,7 @@ World Gold Rate Today — this page is refreshed several times a day from live m
   var clk=document.getElementById('hdrClock');
   if(clk){
     var df=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Dubai',weekday:'short',day:'numeric',month:'short'});
-    var tf=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Dubai',hour:'numeric',minute:'2-digit',second:'2-digit',hour12:true});
+    var tf=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Dubai',hour:'numeric',minute:'2-digit',hour12:true});
     function tick(){var d=new Date();var de=clk.querySelector('.hc-date'),te=clk.querySelector('.hc-time');if(de)de.textContent=df.format(d);if(te)te.textContent=tf.format(d);}
     tick();setInterval(tick,1000);
   }
