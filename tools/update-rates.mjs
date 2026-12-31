@@ -306,8 +306,16 @@ async function main() {
   rep(/var SNAP=\{[^}]*\};/, newSnap, 'SNAP block');
   rep(/window\.GR_LABEL='today, \d{1,2} [A-Z][a-z]{2} \d{4}';(window\.GR_TS=\d+;)?/, `window.GR_LABEL='today, ${D.short}';window.GR_TS=${Date.now()};`, 'GR_LABEL + GR_TS');
   rep(/<title>[\s\S]*?<\/title>/, `<title>Dubai Gold Rate Today \u2014 24K AED ${f2(k24)}/g (${D.short})</title>`, 'title');
+  /* New Year window (Dubai 29 Dec - 3 Jan): the meta description leads
+     with a New Year line for the seasonal searches ("gold rate today
+     1 January", "gold price new year"). Outside the window the plain
+     wording returns on its own - nothing seasonal to clean up later. */
+  const nyP = {};
+  for (const p of new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Dubai', day: 'numeric', month: 'numeric', year: 'numeric' }).formatToParts(new Date())) nyP[p.type] = p.value;
+  const nyIn = (nyP.month === '12' && +nyP.day >= 29) || (nyP.month === '1' && +nyP.day <= 3);
+  const nyLead = nyIn ? `Start ${nyP.month === '12' ? +nyP.year + 1 : nyP.year} with today's live Dubai gold rate` : 'Dubai gold rate today';
   rep(/<meta name="description" content="[^"]*">/,
-    `<meta name="description" content="Dubai gold rate today (${D.short}): 24K AED ${f2(k24)}/g, 22K AED ${f2(k22)}/g, silver AED ${f2(sv)}/g. Compare in 158 countries, making-charge calculator & converter.">`, 'meta description');
+    `<meta name="description" content="${nyLead} (${D.short}): 24K AED ${f2(k24)}/g, 22K AED ${f2(k22)}/g, silver AED ${f2(sv)}/g. Compare in 158 countries, making-charge calculator & converter.">`, 'meta description');
   rep(/<meta property="og:title" content="[^"]*">/,
     `<meta property="og:title" content="Dubai Gold Rate Today \u2014 22K AED ${f2(k22)}/g">`, 'og:title');
   /* The hero rateNote paragraph was removed by the owner, so this
