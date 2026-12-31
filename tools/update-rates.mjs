@@ -395,7 +395,9 @@ async function main() {
      from the same board (k*) and previous-day board (pk*) as the strip
      above \u2014 real recorded values only, change computed from the
      rounded displayed values so the maths adds up on the page. The
-     block lives between YT markers in the home pane, below the board.
+     block lives between YT markers directly below the hero gold +
+     silver board (inside the hero). The replace is marker-based,
+     so the block’s position in the file does not matter.
      Optional pattern, like the strip. ---- */
   {
     const aedFmt = (v) => 'AED ' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
