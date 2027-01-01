@@ -1,4 +1,4 @@
-/* World Gold Rate Today — service worker (gold-v33)
+/* World Gold Rate Today — service worker (gold-v34)
    Rates must never get stuck stale: the document is NETWORK-FIRST
    (the fresh page with the latest board rates wins whenever online;
    the cache is only an offline fallback showing the last-seen rates).
@@ -7,7 +7,7 @@
    network and is never intercepted. */
 'use strict';
 
-var CACHE = 'gold-v33';
+var CACHE = 'gold-v34';
 var CORE = [
   './',
   './index.html',
