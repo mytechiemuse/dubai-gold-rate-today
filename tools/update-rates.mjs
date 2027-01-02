@@ -59,7 +59,8 @@
  *
  *   5. COUNTRY PAGES + SITEMAP — regenerates the static country pages
  *      (/india/, /saudi-arabia/, /pakistan/, /uk/, /usa/, /philippines/,
- *      /qatar/, /kuwait/, /oman/, /sri-lanka/, /nepal/) from
+ *      /qatar/, /kuwait/, /oman/, /sri-lanka/, /nepal/, /bangladesh/,
+ *      /singapore/, /malaysia/, /canada/, /australia/) from
  *      tools/country-template.html using THIS run's snapshot, so they can
  *      never disagree with the homepage: India from the same Kochi board
  *      values (in24/in22), the others spot-derived from SNAP.spot24 at
@@ -636,7 +637,12 @@ const WG_YTCFG = {
   'kuwait':       { w: [[1, '1 gram'], [TROY, '1 troy oz']], fmt: (v) => 'KWD ' + wgFmt2(v), rnd: WG_YT_R2, svFmt: (v) => 'KWD ' + wgFmt2(v), svRnd: WG_YT_R2 },
   'oman':         { w: [[1, '1 gram'], [TROY, '1 troy oz']], fmt: (v) => 'OMR ' + wgFmt2(v), rnd: WG_YT_R2, svFmt: (v) => 'OMR ' + wgFmt2(v), svRnd: WG_YT_R2 },
   'sri-lanka':    { w: [[1, '1 gram'], [8, '1 sovereign (8 g)'], [10, '10 grams']], fmt: (v) => 'Rs ' + wgFmt0(v), rnd: (v) => Math.round(v), svFmt: (v) => 'Rs ' + wgFmt2(v), svRnd: WG_YT_R2 },
-  'nepal':        { w: [[1, '1 gram'], [WG_TOLA, '1 tola'], [10, '10 grams']], fmt: (v) => 'Rs ' + wgFmt0(v), rnd: (v) => Math.round(v), svFmt: (v) => 'Rs ' + wgFmt2(v), svRnd: WG_YT_R2 }
+  'nepal':        { w: [[1, '1 gram'], [WG_TOLA, '1 tola'], [10, '10 grams']], fmt: (v) => 'Rs ' + wgFmt0(v), rnd: (v) => Math.round(v), svFmt: (v) => 'Rs ' + wgFmt2(v), svRnd: WG_YT_R2 },
+  'bangladesh':   { w: [[1, '1 gram'], [WG_TOLA, '1 bhori'], [10, '10 grams']], fmt: (v) => 'Tk ' + wgFmt0(v), rnd: (v) => Math.round(v), svFmt: (v) => 'Tk ' + wgFmt2(v), svRnd: WG_YT_R2 },
+  'singapore':    { w: [[1, '1 gram'], [TROY, '1 troy oz']], fmt: (v) => 'S$' + wgFmt2(v), rnd: WG_YT_R2, svFmt: (v) => 'S$' + wgFmt2(v), svRnd: WG_YT_R2 },
+  'malaysia':     { w: [[1, '1 gram'], [TROY, '1 troy oz']], fmt: (v) => 'RM ' + wgFmt2(v), rnd: WG_YT_R2, svFmt: (v) => 'RM ' + wgFmt2(v), svRnd: WG_YT_R2 },
+  'canada':       { w: [[1, '1 gram'], [TROY, '1 troy oz']], fmt: (v) => 'C$' + wgFmt2(v), rnd: WG_YT_R2, svFmt: (v) => 'C$' + wgFmt2(v), svRnd: WG_YT_R2 },
+  'australia':    { w: [[1, '1 gram'], [TROY, '1 troy oz']], fmt: (v) => 'A$' + wgFmt2(v), rnd: WG_YT_R2, svFmt: (v) => 'A$' + wgFmt2(v), svRnd: WG_YT_R2 }
 };
 
 function wgTable(headers, rows) {
@@ -672,7 +678,7 @@ async function wgCountryFx(midInr, midPkr) {
   const fx = {};
   try {
     const fr = await fetchJSON('https://www.floatrates.com/daily/aed.json');
-    for (const c of ['USD', 'SAR', 'GBP', 'PKR', 'INR', 'PHP', 'QAR', 'KWD', 'OMR', 'LKR', 'NPR']) {
+    for (const c of ['USD', 'SAR', 'GBP', 'PKR', 'INR', 'PHP', 'QAR', 'KWD', 'OMR', 'LKR', 'NPR', 'BDT', 'SGD', 'MYR', 'CAD', 'AUD']) {
       const e = fr && fr[c.toLowerCase()];
       if (e && parseFloat(e.rate) > 0) fx[c] = parseFloat(e.rate);
     }
@@ -681,7 +687,7 @@ async function wgCountryFx(midInr, midPkr) {
     try {
       const j = await fetchJSON('https://open.er-api.com/v6/latest/USD');
       if (j && j.result === 'success' && j.rates && j.rates.AED > 0) {
-        for (const c of ['USD', 'SAR', 'GBP', 'PKR', 'INR', 'PHP', 'QAR', 'KWD', 'OMR', 'LKR', 'NPR']) {
+        for (const c of ['USD', 'SAR', 'GBP', 'PKR', 'INR', 'PHP', 'QAR', 'KWD', 'OMR', 'LKR', 'NPR', 'BDT', 'SGD', 'MYR', 'CAD', 'AUD']) {
           if (!fx[c] && j.rates[c] > 0) fx[c] = Math.round(j.rates[c] / j.rates.AED * 100000) / 100000;
         }
       }
@@ -1012,11 +1018,146 @@ async function updateCountryPages(ctx) {
           ['Why does the shop rate differ from this page?', 'The local rate announced by the gold dealers\u2019 federation includes import duty and charges on top of the international conversion, and jewellers add making charges (jarti). This page shows the spot-derived metal value only.']],
         karats: [['24K', g(24)], ['22K', g(22)], ['21K', g(21)], ['18K', g(18)]],
         dispK24: g(24), dispSv: Math.round(sv * 100) / 100, fmtD: wgFmt0 };
+    } },
+    { slug: 'bangladesh', name: 'Bangladesh', make() {
+      if (!(fx.BDT > 0)) return null;
+      const b = spot * fx.BDT;
+      const g = (k) => Math.round(K(b, k));
+      const sv = svAed * fx.BDT;
+      return {
+        title: 'Gold Rate Today in Bangladesh \u2014 24K Tk ' + wgFmt0(g(24) * WG_TOLA) + '/bhori, Tk ' + wgFmt0(g(24)) + '/g (' + D.short + ')',
+        desc: 'Gold rate today in Bangladesh (' + D.short + '): 24K Tk ' + wgFmt0(g(24) * WG_TOLA) + ' per bhori and Tk ' + wgFmt0(g(24)) + ' per gram, 22K Tk ' + wgFmt0(g(22)) + ' per gram \u2014 spot-derived estimates in taka, updated several times a day.',
+        h1: 'Gold Rate Today in <span class="g">Bangladesh</span>',
+        headlabel: '24K Gold \u00B7 Per Gram \u00B7 Bangladesh',
+        headline: 'Tk ' + wgFmt0(g(24)),
+        subline: 'Per bhori (11.66 g): Tk ' + wgFmt0(g(24) * WG_TOLA) + ' \u00B7 Per 10 grams: Tk ' + wgFmt0(g(24) * 10) + ' \u00B7 22K: Tk ' + wgFmt0(g(22)) + ' per gram',
+        table: wgTable(['Karat', 'Per gram', 'Per bhori', 'Per 10 g'], [
+          ['24K', 'Tk ' + wgFmt0(g(24)), 'Tk ' + wgFmt0(g(24) * WG_TOLA), 'Tk ' + wgFmt0(g(24) * 10)],
+          ['22K', 'Tk ' + wgFmt0(g(22)), 'Tk ' + wgFmt0(g(22) * WG_TOLA), 'Tk ' + wgFmt0(g(22) * 10)],
+          ['21K', 'Tk ' + wgFmt0(g(21)), 'Tk ' + wgFmt0(g(21) * WG_TOLA), 'Tk ' + wgFmt0(g(21) * 10)],
+          ['18K', 'Tk ' + wgFmt0(g(18)), 'Tk ' + wgFmt0(g(18) * WG_TOLA), 'Tk ' + wgFmt0(g(18) * 10)]]),
+        silver: '<p class="silver-line">Silver (international spot): <b>Tk ' + wgFmt2(sv) + '</b> per gram</p>',
+        source: APPROX_SRC,
+        intro: '<p>Bangladesh still weighs its gold the traditional way \u2014 in bhori (also spelled vori), the unit behind almost every wedding purchase and family gift of gold in the country. One bhori is 11.66 grams, and it is the first figure jewellers from Dhaka\u2019s Baitul Mukarram and New Market to Chattogram and Sylhet quote, with per-gram rates alongside.</p><p>The Bangladesh Jewellers Association (BAJUS) announces the local market price, built from the international rate plus import costs, taxes and trade margins \u2014 so its per-bhori price sits above the spot conversion shown here. Most Bangladeshi jewellery is 22K, with 21K and 18K also widely sold. The values above are spot-derived estimates of the metal value in taka only.</p>',
+        faq: [
+          ['How many grams are in one bhori?', 'One bhori (vori) is 11.664 grams \u2014 traditionally 16 ana. Bangladeshi jewellers quote gold per bhori first, then per gram and per 10 grams.'],
+          ['Why is the BAJUS price higher than this page?', 'The price announced by the Bangladesh Jewellers Association includes import duty, VAT and trade margins on top of the international conversion. This page shows the spot-derived metal value only, so the BAJUS rate and shop prices will be above it.'],
+          ['Which karat is standard in Bangladesh?', '22K is the most common karat for jewellery in Bangladesh; 21K and 18K are also widely sold, and 24K is traded as bars and coins.']],
+        karats: [['24K', g(24)], ['22K', g(22)], ['21K', g(21)], ['18K', g(18)]],
+        dispK24: g(24), dispSv: Math.round(sv * 100) / 100, fmtD: wgFmt0 };
+    } },
+    { slug: 'singapore', name: 'Singapore', make() {
+      if (!(fx.SGD > 0)) return null;
+      const b = spot * fx.SGD;
+      const g = (k) => Math.round(K(b, k) * 100) / 100;
+      const sv = svAed * fx.SGD;
+      return {
+        title: 'Gold Rate Today in Singapore \u2014 24K S$' + wgFmt2(g(24)) + '/g (' + D.short + ')',
+        desc: 'Gold rate today in Singapore (' + D.short + '): 24K S$' + wgFmt2(g(24)) + ' per gram, 22K (916) S$' + wgFmt2(g(22)) + ', 18K S$' + wgFmt2(g(18)) + ' \u2014 spot-derived estimates in Singapore dollars, updated several times a day.',
+        h1: 'Gold Rate Today in <span class="g">Singapore</span>',
+        headlabel: '24K Gold \u00B7 Per Gram \u00B7 Singapore',
+        headline: 'S$' + wgFmt2(g(24)),
+        subline: 'Per troy ounce: S$' + wgFmt2(g(24) * TROY) + ' \u00B7 22K (916): S$' + wgFmt2(g(22)) + ' per gram \u00B7 18K: S$' + wgFmt2(g(18)) + ' per gram',
+        table: wgTable(['Karat', 'Per gram', 'Per troy ounce'], [
+          ['24K', 'S$' + wgFmt2(g(24)), 'S$' + wgFmt2(g(24) * TROY)],
+          ['22K', 'S$' + wgFmt2(g(22)), 'S$' + wgFmt2(g(22) * TROY)],
+          ['21K', 'S$' + wgFmt2(g(21)), 'S$' + wgFmt2(g(21) * TROY)],
+          ['18K', 'S$' + wgFmt2(g(18)), 'S$' + wgFmt2(g(18) * TROY)]]),
+        silver: '<p class="silver-line">Silver (international spot): <b>S$' + wgFmt2(sv) + '</b> per gram</p>',
+        source: APPROX_SRC,
+        intro: '<p>Singapore is one of Asia\u2019s gold-trading hubs, and its gold shops \u2014 along Serangoon Road in Little India, in Chinatown and in malls across the island \u2014 quote prices per gram in Singapore dollars, straight off the international market. Look at any piece of local jewellery and you will likely see the stamp \u201C916\u201D: that is 22K, the standard purity for jewellery in Singapore.</p><p>Singapore also keeps investment gold attractive: bars and coins that meet the investment precious metal conditions are exempt from GST, while jewellery carries GST plus the shop\u2019s workmanship charge. The values above are spot-derived estimates of the metal value only.</p>',
+        faq: [
+          ['What does 916 mean on Singapore gold?', '916 means 91.6% pure gold \u2014 that is 22K. It is the standard stamp and purity for jewellery sold in Singapore.'],
+          ['Is there GST on gold in Singapore?', 'Investment-grade gold bars and coins that meet the official purity and form conditions are exempt from GST. Jewellery is not exempt \u2014 GST applies, on top of the metal value and workmanship charge.'],
+          ['Are these the exact prices in Little India shops?', 'No \u2014 they are spot-derived estimates of the metal value in Singapore dollars. Shops add a workmanship charge per piece or per gram, and GST on jewellery, so the price you pay will be higher.']],
+        karats: [['24K', g(24)], ['22K', g(22)], ['21K', g(21)], ['18K', g(18)]],
+        dispK24: g(24), dispSv: Math.round(sv * 100) / 100, fmtD: wgFmt2 };
+    } },
+    { slug: 'malaysia', name: 'Malaysia', make() {
+      if (!(fx.MYR > 0)) return null;
+      const b = spot * fx.MYR;
+      const g = (k) => Math.round(K(b, k) * 100) / 100;
+      const sv = svAed * fx.MYR;
+      return {
+        title: 'Gold Rate Today in Malaysia \u2014 24K RM ' + wgFmt2(g(24)) + '/g (' + D.short + ')',
+        desc: 'Gold rate today in Malaysia (' + D.short + '): 24K RM ' + wgFmt2(g(24)) + ' per gram, 22K (916) RM ' + wgFmt2(g(22)) + ', 18K RM ' + wgFmt2(g(18)) + ' \u2014 spot-derived estimates in ringgit, updated several times a day.',
+        h1: 'Gold Rate Today in <span class="g">Malaysia</span>',
+        headlabel: '24K Gold \u00B7 Per Gram \u00B7 Malaysia',
+        headline: 'RM ' + wgFmt2(g(24)),
+        subline: 'Per troy ounce: RM ' + wgFmt2(g(24) * TROY) + ' \u00B7 22K (916): RM ' + wgFmt2(g(22)) + ' per gram \u00B7 18K: RM ' + wgFmt2(g(18)) + ' per gram',
+        table: wgTable(['Karat', 'Per gram', 'Per troy ounce'], [
+          ['24K', 'RM ' + wgFmt2(g(24)), 'RM ' + wgFmt2(g(24) * TROY)],
+          ['22K', 'RM ' + wgFmt2(g(22)), 'RM ' + wgFmt2(g(22) * TROY)],
+          ['21K', 'RM ' + wgFmt2(g(21)), 'RM ' + wgFmt2(g(21) * TROY)],
+          ['18K', 'RM ' + wgFmt2(g(18)), 'RM ' + wgFmt2(g(18) * TROY)]]),
+        silver: '<p class="silver-line">Silver (international spot): <b>RM ' + wgFmt2(sv) + '</b> per gram</p>',
+        source: APPROX_SRC,
+        intro: '<p>Malaysia quotes gold the simple way: per gram, in ringgit. Walk into a kedai emas in Kuala Lumpur\u2019s Jalan Masjid India, in Penang or in any town in between, and the board shows the day\u2019s per-gram price for each purity \u2014 above all \u201Cemas 916\u201D, the 22K gold that is Malaysia\u2019s standard for jewellery, wedding gifts and saving.</p><p>On top of the gold value, Malaysian jewellers charge a workmanship fee called upah, which varies with the design and is sometimes negotiable; 24K is traded as bars, wafers and dinar coins. The values above are spot-derived estimates of the metal value in ringgit only.</p>',
+        faq: [
+          ['What is emas 916 in Malaysia?', 'Emas 916 is gold of 91.6% purity \u2014 22K. It is the standard jewellery gold in Malaysia, and the purity most kedai emas quote first.'],
+          ['What is upah on Malaysian gold?', 'Upah is the workmanship charge the jeweller adds per gram or per piece on top of the gold\u2019s value. It depends on the design\u2019s complexity and differs between shops, so it is worth asking before you buy.'],
+          ['Are these the exact kedai emas prices?', 'No \u2014 they are spot-derived estimates of the metal value in ringgit. Shops add the upah workmanship charge, so the price you pay will be higher.']],
+        karats: [['24K', g(24)], ['22K', g(22)], ['21K', g(21)], ['18K', g(18)]],
+        dispK24: g(24), dispSv: Math.round(sv * 100) / 100, fmtD: wgFmt2 };
+    } },
+    { slug: 'canada', name: 'Canada', make() {
+      if (!(fx.CAD > 0)) return null;
+      const b = spot * fx.CAD;
+      const g = (k) => Math.round(K(b, k) * 100) / 100;
+      const sv = svAed * fx.CAD;
+      return {
+        title: 'Gold Rate Today in Canada \u2014 24K C$' + wgFmt2(g(24)) + '/g (' + D.short + ')',
+        desc: 'Gold rate today in Canada (' + D.short + '): 24K C$' + wgFmt2(g(24)) + ' per gram, 22K C$' + wgFmt2(g(22)) + ', 18K C$' + wgFmt2(g(18)) + ' \u2014 spot-derived estimates in Canadian dollars, updated several times a day.',
+        h1: 'Gold Rate Today in <span class="g">Canada</span>',
+        headlabel: '24K Gold \u00B7 Per Gram \u00B7 Canada',
+        headline: 'C$' + wgFmt2(g(24)),
+        subline: 'Per troy ounce: C$' + wgFmt2(g(24) * TROY) + ' \u00B7 22K: C$' + wgFmt2(g(22)) + ' per gram \u00B7 18K: C$' + wgFmt2(g(18)) + ' per gram',
+        table: wgTable(['Karat', 'Per gram', 'Per troy ounce'], [
+          ['24K', 'C$' + wgFmt2(g(24)), 'C$' + wgFmt2(g(24) * TROY)],
+          ['22K', 'C$' + wgFmt2(g(22)), 'C$' + wgFmt2(g(22) * TROY)],
+          ['21K', 'C$' + wgFmt2(g(21)), 'C$' + wgFmt2(g(21) * TROY)],
+          ['18K', 'C$' + wgFmt2(g(18)), 'C$' + wgFmt2(g(18) * TROY)]]),
+        silver: '<p class="silver-line">Silver (international spot): <b>C$' + wgFmt2(sv) + '</b> per gram</p>',
+        source: APPROX_SRC,
+        intro: '<p>Canada prices gold off the international spot market in Canadian dollars per troy ounce; the table above converts that benchmark into per-gram prices. Canada is also a gold country in its own right \u2014 a top mining producer, and home of the Royal Canadian Mint, whose Maple Leaf coins are struck in 99.99% pure (24K) gold.</p><p>Most Canadian jewellery is 14K or 18K, the harder alloys suiting everyday wear. The values shown are spot-derived metal values: bullion dealers add a premium over spot, and jewellers add their margin on top.</p>',
+        faq: [
+          ['Is there tax on gold bullion in Canada?', 'Pure gold bullion (99.5% pure or better, in bar, ingot, wafer or qualifying coin form) is treated as a financial instrument and is exempt from GST/HST. Jewellery is taxed at your province\u2019s rate.'],
+          ['What is a Canadian Maple Leaf gold coin?', 'It is the Royal Canadian Mint\u2019s flagship bullion coin, struck in 99.99% pure gold (24K) since 1979 and recognised by dealers worldwide.'],
+          ['Which karat is most jewellery in Canada?', '14K and 18K for everyday jewellery, because the alloys are harder and wear better; 24K is bought as bars and bullion coins.']],
+        karats: [['24K', g(24)], ['22K', g(22)], ['21K', g(21)], ['18K', g(18)]],
+        dispK24: g(24), dispSv: Math.round(sv * 100) / 100, fmtD: wgFmt2 };
+    } },
+    { slug: 'australia', name: 'Australia', make() {
+      if (!(fx.AUD > 0)) return null;
+      const b = spot * fx.AUD;
+      const g = (k) => Math.round(K(b, k) * 100) / 100;
+      const sv = svAed * fx.AUD;
+      return {
+        title: 'Gold Rate Today in Australia \u2014 24K A$' + wgFmt2(g(24)) + '/g (' + D.short + ')',
+        desc: 'Gold rate today in Australia (' + D.short + '): 24K A$' + wgFmt2(g(24)) + ' per gram, 22K A$' + wgFmt2(g(22)) + ', 18K A$' + wgFmt2(g(18)) + ' \u2014 spot-derived estimates in Australian dollars, updated several times a day.',
+        h1: 'Gold Rate Today in <span class="g">Australia</span>',
+        headlabel: '24K Gold \u00B7 Per Gram \u00B7 Australia',
+        headline: 'A$' + wgFmt2(g(24)),
+        subline: 'Per troy ounce: A$' + wgFmt2(g(24) * TROY) + ' \u00B7 22K: A$' + wgFmt2(g(22)) + ' per gram \u00B7 18K: A$' + wgFmt2(g(18)) + ' per gram',
+        table: wgTable(['Karat', 'Per gram', 'Per troy ounce'], [
+          ['24K', 'A$' + wgFmt2(g(24)), 'A$' + wgFmt2(g(24) * TROY)],
+          ['22K', 'A$' + wgFmt2(g(22)), 'A$' + wgFmt2(g(22) * TROY)],
+          ['21K', 'A$' + wgFmt2(g(21)), 'A$' + wgFmt2(g(21) * TROY)],
+          ['18K', 'A$' + wgFmt2(g(18)), 'A$' + wgFmt2(g(18) * TROY)]]),
+        silver: '<p class="silver-line">Silver (international spot): <b>A$' + wgFmt2(sv) + '</b> per gram</p>',
+        source: APPROX_SRC,
+        intro: '<p>Australia is one of the world\u2019s largest gold producers, and the Perth Mint refines much of what its mines dig up \u2014 so Australians follow the gold price in their own dollars per troy ounce. The table converts that price into per-gram rates for the karats sold here, from 24K investment bars down to jewellery gold.</p><p>Australian jewellery has its own tradition: alongside 18K you will find plenty of 9K, a hard-wearing everyday standard in Australia. Investment gold of 99.99% purity is GST-free; jewellery is not. The values above are spot-derived estimates of the metal value only.</p>',
+        faq: [
+          ['Is gold GST-free in Australia?', 'Investment-grade gold \u2014 99.99% pure and in an investment form, such as bars and qualifying coins \u2014 is GST-free in Australia. Jewellery does not qualify, so the 10% GST applies to it.'],
+          ['Why is so much Australian jewellery 9K?', '9K gold (37.5% pure) is hard, durable and more affordable, and it has been an everyday jewellery standard in Australia for generations. 18K remains the premium jewellery choice.'],
+          ['Are these the exact prices at Perth Mint or Sydney dealers?', 'No \u2014 they are spot-derived estimates of the metal value in Australian dollars. Dealers add a premium over spot on bars and coins, and jewellers add making charges (plus GST on jewellery).']],
+        karats: [['24K', g(24)], ['22K', g(22)], ['21K', g(21)], ['18K', g(18)]],
+        dispK24: g(24), dispSv: Math.round(sv * 100) / 100, fmtD: wgFmt2 };
     } }
   ];
 
-  const NAVITEMS = [['/', 'Home'], ['/india/', 'India'], ['/saudi-arabia/', 'Saudi Arabia'], ['/pakistan/', 'Pakistan'], ['/uk/', 'UK'], ['/usa/', 'USA'], ['/philippines/', 'Philippines'], ['/qatar/', 'Qatar'], ['/kuwait/', 'Kuwait'], ['/oman/', 'Oman'], ['/sri-lanka/', 'Sri Lanka'], ['/nepal/', 'Nepal']];
-  const LONGNAMES = { india: 'India', 'saudi-arabia': 'Saudi Arabia', pakistan: 'Pakistan', uk: 'the UK', usa: 'the USA', philippines: 'the Philippines', qatar: 'Qatar', kuwait: 'Kuwait', oman: 'Oman', 'sri-lanka': 'Sri Lanka', nepal: 'Nepal' };
+  const NAVITEMS = [['/', 'Home'], ['/india/', 'India'], ['/saudi-arabia/', 'Saudi Arabia'], ['/pakistan/', 'Pakistan'], ['/uk/', 'UK'], ['/usa/', 'USA'], ['/philippines/', 'Philippines'], ['/qatar/', 'Qatar'], ['/kuwait/', 'Kuwait'], ['/oman/', 'Oman'], ['/sri-lanka/', 'Sri Lanka'], ['/nepal/', 'Nepal'], ['/bangladesh/', 'Bangladesh'], ['/singapore/', 'Singapore'], ['/malaysia/', 'Malaysia'], ['/canada/', 'Canada'], ['/australia/', 'Australia']];
+  const LONGNAMES = { india: 'India', 'saudi-arabia': 'Saudi Arabia', pakistan: 'Pakistan', uk: 'the UK', usa: 'the USA', philippines: 'the Philippines', qatar: 'Qatar', kuwait: 'Kuwait', oman: 'Oman', 'sri-lanka': 'Sri Lanka', nepal: 'Nepal', bangladesh: 'Bangladesh', singapore: 'Singapore', malaysia: 'Malaysia', canada: 'Canada', australia: 'Australia' };
   /* Occasion-banner rate line per country page (v27): the page's own
      baked 24K rate in its own unit — Pakistan quotes per tola. */
   function occRateLine(slug, data) {
@@ -1033,6 +1174,11 @@ async function updateCountryPages(ctx) {
       case 'oman': return 'Starting 2027 at 24K OMR ' + v + '/g in Oman';
       case 'sri-lanka': return 'Starting 2027 at 24K Rs ' + v + '/g in Sri Lanka';
       case 'nepal': return 'Starting 2027 at 24K Rs ' + data.fmtD(data.dispK24 * WG_TOLA) + '/tola in Nepal';
+      case 'bangladesh': return 'Starting 2027 at 24K Tk ' + data.fmtD(data.dispK24 * WG_TOLA) + '/bhori in Bangladesh';
+      case 'singapore': return 'Starting 2027 at 24K S$' + v + '/g in Singapore';
+      case 'malaysia': return 'Starting 2027 at 24K RM ' + v + '/g in Malaysia';
+      case 'canada': return 'Starting 2027 at 24K C$' + v + '/g in Canada';
+      case 'australia': return 'Starting 2027 at 24K A$' + v + '/g in Australia';
       default: return '';
     }
   }
