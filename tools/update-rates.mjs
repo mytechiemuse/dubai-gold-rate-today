@@ -58,7 +58,8 @@
  *      keeps the previously baked series — nothing is ever invented.
  *
  *   5. COUNTRY PAGES + SITEMAP — regenerates the static country pages
- *      (/india/, /saudi-arabia/, /pakistan/, /uk/, /usa/) from
+ *      (/india/, /saudi-arabia/, /pakistan/, /uk/, /usa/, /philippines/,
+ *      /qatar/, /kuwait/, /oman/, /sri-lanka/, /nepal/) from
  *      tools/country-template.html using THIS run's snapshot, so they can
  *      never disagree with the homepage: India from the same Kochi board
  *      values (in24/in22), the others spot-derived from SNAP.spot24 at
@@ -629,7 +630,13 @@ const WG_YTCFG = {
   'saudi-arabia': { w: [[1, '1 gram'], [TROY, '1 troy oz']], fmt: (v) => 'SAR ' + wgFmt2(v), rnd: WG_YT_R2, svFmt: (v) => 'SAR ' + wgFmt2(v), svRnd: WG_YT_R2 },
   'pakistan':     { w: [[1, '1 gram'], [WG_TOLA, '1 tola']], fmt: (v) => 'Rs ' + wgFmt0(v), rnd: (v) => Math.round(v), svFmt: (v) => 'Rs ' + wgFmt0(v), svRnd: (v) => Math.round(v) },
   'uk':           { w: [[1, '1 gram'], [TROY, '1 troy oz']], fmt: (v) => '\u00A3' + wgFmt2(v), rnd: WG_YT_R2, svFmt: (v) => '\u00A3' + wgFmt2(v), svRnd: WG_YT_R2 },
-  'usa':          { w: [[1, '1 gram'], [TROY, '1 troy oz']], fmt: (v) => '$' + wgFmt2(v), rnd: WG_YT_R2, svFmt: (v) => '$' + wgFmt2(v), svRnd: WG_YT_R2 }
+  'usa':          { w: [[1, '1 gram'], [TROY, '1 troy oz']], fmt: (v) => '$' + wgFmt2(v), rnd: WG_YT_R2, svFmt: (v) => '$' + wgFmt2(v), svRnd: WG_YT_R2 },
+  'philippines':  { w: [[1, '1 gram'], [TROY, '1 troy oz']], fmt: (v) => '\u20B1' + wgFmt2(v), rnd: WG_YT_R2, svFmt: (v) => '\u20B1' + wgFmt2(v), svRnd: WG_YT_R2 },
+  'qatar':        { w: [[1, '1 gram'], [TROY, '1 troy oz']], fmt: (v) => 'QAR ' + wgFmt2(v), rnd: WG_YT_R2, svFmt: (v) => 'QAR ' + wgFmt2(v), svRnd: WG_YT_R2 },
+  'kuwait':       { w: [[1, '1 gram'], [TROY, '1 troy oz']], fmt: (v) => 'KWD ' + wgFmt2(v), rnd: WG_YT_R2, svFmt: (v) => 'KWD ' + wgFmt2(v), svRnd: WG_YT_R2 },
+  'oman':         { w: [[1, '1 gram'], [TROY, '1 troy oz']], fmt: (v) => 'OMR ' + wgFmt2(v), rnd: WG_YT_R2, svFmt: (v) => 'OMR ' + wgFmt2(v), svRnd: WG_YT_R2 },
+  'sri-lanka':    { w: [[1, '1 gram'], [8, '1 sovereign (8 g)'], [10, '10 grams']], fmt: (v) => 'Rs ' + wgFmt0(v), rnd: (v) => Math.round(v), svFmt: (v) => 'Rs ' + wgFmt2(v), svRnd: WG_YT_R2 },
+  'nepal':        { w: [[1, '1 gram'], [WG_TOLA, '1 tola'], [10, '10 grams']], fmt: (v) => 'Rs ' + wgFmt0(v), rnd: (v) => Math.round(v), svFmt: (v) => 'Rs ' + wgFmt2(v), svRnd: WG_YT_R2 }
 };
 
 function wgTable(headers, rows) {
@@ -665,7 +672,7 @@ async function wgCountryFx(midInr, midPkr) {
   const fx = {};
   try {
     const fr = await fetchJSON('https://www.floatrates.com/daily/aed.json');
-    for (const c of ['USD', 'SAR', 'GBP', 'PKR', 'INR']) {
+    for (const c of ['USD', 'SAR', 'GBP', 'PKR', 'INR', 'PHP', 'QAR', 'KWD', 'OMR', 'LKR', 'NPR']) {
       const e = fr && fr[c.toLowerCase()];
       if (e && parseFloat(e.rate) > 0) fx[c] = parseFloat(e.rate);
     }
@@ -674,7 +681,7 @@ async function wgCountryFx(midInr, midPkr) {
     try {
       const j = await fetchJSON('https://open.er-api.com/v6/latest/USD');
       if (j && j.result === 'success' && j.rates && j.rates.AED > 0) {
-        for (const c of ['USD', 'SAR', 'GBP', 'PKR', 'INR']) {
+        for (const c of ['USD', 'SAR', 'GBP', 'PKR', 'INR', 'PHP', 'QAR', 'KWD', 'OMR', 'LKR', 'NPR']) {
           if (!fx[c] && j.rates[c] > 0) fx[c] = Math.round(j.rates[c] / j.rates.AED * 100000) / 100000;
         }
       }
@@ -682,6 +689,9 @@ async function wgCountryFx(midInr, midPkr) {
   }
   if (!fx.USD) fx.USD = 1 / PEG;          /* the dirham is pegged to the dollar */
   if (!fx.SAR) fx.SAR = 3.75 / PEG;       /* the riyal is pegged too */
+  if (!fx.QAR) fx.QAR = 3.64 / PEG;       /* the Qatari riyal is pegged too */
+  if (!fx.OMR) fx.OMR = 0.3845 / PEG;     /* the Omani rial is pegged too */
+  if (!fx.KWD) fx.KWD = 0.308 / PEG;      /* the Kuwaiti dinar moves in a narrow band */
   if (!fx.PKR && midPkr > 0) fx.PKR = midPkr;
   if (!fx.INR && midInr > 0) fx.INR = midInr;
   return fx;
@@ -840,11 +850,173 @@ async function updateCountryPages(ctx) {
           ['Is there sales tax on gold in the US?', 'It depends on the state. Many states exempt investment bullion from sales tax, others tax it fully or above a threshold \u2014 check your state\u2019s rule before a large purchase.']],
         karats: [['24K', g(24)], ['22K', g(22)], ['21K', g(21)], ['18K', g(18)]],
         dispK24: g(24), dispSv: Math.round(sv * 100) / 100, fmtD: wgFmt2 };
+    } },
+    { slug: 'philippines', name: 'Philippines', make() {
+      if (!(fx.PHP > 0)) return null;
+      const b = spot * fx.PHP;
+      const g = (k) => Math.round(K(b, k) * 100) / 100;
+      const sv = svAed * fx.PHP;
+      return {
+        title: 'Gold Rate Today in the Philippines \u2014 24K \u20B1' + wgFmt2(g(24)) + '/g (' + D.short + ')',
+        desc: 'Gold rate today in the Philippines (' + D.short + '): 24K \u20B1' + wgFmt2(g(24)) + ' per gram, 22K \u20B1' + wgFmt2(g(22)) + ', 18K \u20B1' + wgFmt2(g(18)) + ' \u2014 spot-derived estimates in pesos, updated several times a day.',
+        h1: 'Gold Rate Today in the <span class="g">Philippines</span>',
+        headlabel: '24K Gold \u00B7 Per Gram \u00B7 Philippines',
+        headline: '\u20B1' + wgFmt2(g(24)),
+        subline: 'Per troy ounce: \u20B1' + wgFmt2(g(24) * TROY) + ' \u00B7 22K: \u20B1' + wgFmt2(g(22)) + ' per gram \u00B7 18K: \u20B1' + wgFmt2(g(18)) + ' per gram',
+        table: wgTable(['Karat', 'Per gram', 'Per troy ounce'], [
+          ['24K', '\u20B1' + wgFmt2(g(24)), '\u20B1' + wgFmt2(g(24) * TROY)],
+          ['22K', '\u20B1' + wgFmt2(g(22)), '\u20B1' + wgFmt2(g(22) * TROY)],
+          ['21K', '\u20B1' + wgFmt2(g(21)), '\u20B1' + wgFmt2(g(21) * TROY)],
+          ['18K', '\u20B1' + wgFmt2(g(18)), '\u20B1' + wgFmt2(g(18) * TROY)]]),
+        silver: '<p class="silver-line">Silver (international spot): <b>\u20B1' + wgFmt2(sv) + '</b> per gram</p>',
+        source: APPROX_SRC,
+        intro: '<p>Gold is woven into Filipino life \u2014 as alahas, the jewellery worn and gifted at weddings and christenings, and as a savings habit that the pawnshop in every town makes easy to turn back into cash when money is needed. Prices across the Philippines follow the international market converted into pesos, and are quoted per gram.</p><p>Most Filipino jewellery is 18K, chosen because the harder alloy stands up to daily wear; the softer high-karat pieces sold as \u201CSaudi gold\u201D \u2014 much of it carried home by OFWs from the Gulf \u2014 are usually 21K or 22K. The values above are spot-derived metal values: jewellers add making charges when you buy, and pawnshops lend below the metal value when you pawn.</p>',
+        faq: [
+          ['Which karat is most common in the Philippines?', '18K for everyday jewellery, because it is harder and more durable. Higher-karat pieces sold as Saudi gold are usually 21K or 22K, and 24K is traded as bars and coins.'],
+          ['How do pawnshops value gold?', 'The pawnshop weighs the piece, checks its karat, and lends a portion of the day\u2019s per-gram metal value. Appraisal and loan values sit below the selling price \u2014 the gap covers their risk and costs.'],
+          ['Are these the prices in Manila jewellery shops?', 'No \u2014 they are spot-derived estimates of the metal value in pesos. Shops add making charges (labour) on top, so the tag price will be higher.']],
+        karats: [['24K', g(24)], ['22K', g(22)], ['21K', g(21)], ['18K', g(18)]],
+        dispK24: g(24), dispSv: Math.round(sv * 100) / 100, fmtD: wgFmt2 };
+    } },
+    { slug: 'qatar', name: 'Qatar', make() {
+      if (!(fx.QAR > 0)) return null;
+      const b = spot * fx.QAR;
+      const g = (k) => Math.round(K(b, k) * 100) / 100;
+      const sv = svAed * fx.QAR;
+      return {
+        title: 'Gold Rate Today in Qatar \u2014 24K QAR ' + wgFmt2(g(24)) + '/g (' + D.short + ')',
+        desc: 'Gold rate today in Qatar (' + D.short + '): 24K QAR ' + wgFmt2(g(24)) + ' per gram, 22K QAR ' + wgFmt2(g(22)) + ', 21K QAR ' + wgFmt2(g(21)) + ' \u2014 spot-derived estimates in riyals, updated several times a day.',
+        h1: 'Gold Rate Today in <span class="g">Qatar</span>',
+        headlabel: '24K Gold \u00B7 Per Gram \u00B7 Qatar',
+        headline: 'QAR ' + wgFmt2(g(24)),
+        subline: 'Per troy ounce: QAR ' + wgFmt2(g(24) * TROY) + ' \u00B7 22K: QAR ' + wgFmt2(g(22)) + ' per gram \u00B7 21K: QAR ' + wgFmt2(g(21)) + ' per gram',
+        table: wgTable(['Karat', 'Per gram', 'Per troy ounce'], [
+          ['24K', 'QAR ' + wgFmt2(g(24)), 'QAR ' + wgFmt2(g(24) * TROY)],
+          ['22K', 'QAR ' + wgFmt2(g(22)), 'QAR ' + wgFmt2(g(22) * TROY)],
+          ['21K', 'QAR ' + wgFmt2(g(21)), 'QAR ' + wgFmt2(g(21) * TROY)],
+          ['18K', 'QAR ' + wgFmt2(g(18)), 'QAR ' + wgFmt2(g(18) * TROY)]]),
+        silver: '<p class="silver-line">Silver (international spot): <b>QAR ' + wgFmt2(sv) + '</b> per gram</p>',
+        source: APPROX_SRC,
+        intro: '<p>Doha\u2019s Gold Souq, a short walk from Souq Waqif, is the heart of Qatar\u2019s gold trade \u2014 rows of shops selling the heavy bridal sets and bangles the region is known for, with more gold counters in every major mall. Prices follow the international spot market converted into Qatari riyals, and Qatar charges no VAT on gold.</p><p>Jewellery here is most often 22K or 21K, while 24K is traded as bars and coins. The values above are spot-derived estimates of the metal value; each shop adds a making charge per gram on top.</p>',
+        faq: [
+          ['Which karat is most popular in Qatar?', '22K and 21K for jewellery \u2014 21K is the classic Gulf choice for bridal sets, while 24K is bought mainly as bars and coins.'],
+          ['Is there VAT on gold in Qatar?', 'No. Qatar has not introduced VAT, so you pay the metal value plus the jeweller\u2019s making charge, with no value-added tax on top.'],
+          ['Are these the exact Gold Souq prices?', 'No \u2014 they are spot-derived estimates of the metal value. Each shop adds its own making charge per gram, so it is worth comparing that charge between shops.']],
+        karats: [['24K', g(24)], ['22K', g(22)], ['21K', g(21)], ['18K', g(18)]],
+        dispK24: g(24), dispSv: Math.round(sv * 100) / 100, fmtD: wgFmt2 };
+    } },
+    { slug: 'kuwait', name: 'Kuwait', make() {
+      if (!(fx.KWD > 0)) return null;
+      const b = spot * fx.KWD;
+      const g = (k) => Math.round(K(b, k) * 100) / 100;
+      const sv = svAed * fx.KWD;
+      return {
+        title: 'Gold Rate Today in Kuwait \u2014 24K KWD ' + wgFmt2(g(24)) + '/g (' + D.short + ')',
+        desc: 'Gold rate today in Kuwait (' + D.short + '): 24K KWD ' + wgFmt2(g(24)) + ' per gram, 22K KWD ' + wgFmt2(g(22)) + ', 21K KWD ' + wgFmt2(g(21)) + ' \u2014 spot-derived estimates in dinars, updated several times a day.',
+        h1: 'Gold Rate Today in <span class="g">Kuwait</span>',
+        headlabel: '24K Gold \u00B7 Per Gram \u00B7 Kuwait',
+        headline: 'KWD ' + wgFmt2(g(24)),
+        subline: 'Per troy ounce: KWD ' + wgFmt2(g(24) * TROY) + ' \u00B7 22K: KWD ' + wgFmt2(g(22)) + ' per gram \u00B7 21K: KWD ' + wgFmt2(g(21)) + ' per gram',
+        table: wgTable(['Karat', 'Per gram', 'Per troy ounce'], [
+          ['24K', 'KWD ' + wgFmt2(g(24)), 'KWD ' + wgFmt2(g(24) * TROY)],
+          ['22K', 'KWD ' + wgFmt2(g(22)), 'KWD ' + wgFmt2(g(22) * TROY)],
+          ['21K', 'KWD ' + wgFmt2(g(21)), 'KWD ' + wgFmt2(g(21) * TROY)],
+          ['18K', 'KWD ' + wgFmt2(g(18)), 'KWD ' + wgFmt2(g(18) * TROY)]]),
+        silver: '<p class="silver-line">Silver (international spot): <b>KWD ' + wgFmt2(sv) + '</b> per gram</p>',
+        source: APPROX_SRC,
+        intro: '<p>Kuwait\u2019s gold trade centres on the old gold market in Kuwait City, around the Mubarakiya souq, where Kuwaiti, Indian and Gulf designs are sold side by side. Because the Kuwaiti dinar is the world\u2019s highest-valued currency unit, per-gram prices look small in dinars \u2014 the gold underneath is the same international price, converted.</p><p>Most jewellery in Kuwait is 21K, with 22K also common and 24K traded as bars and coins. The values above are spot-derived estimates of the metal value; jewellers add making charges per gram on top.</p>',
+        faq: [
+          ['Why do Kuwait gold prices look so low?', 'They only look low \u2014 one Kuwaiti dinar is worth more than three US dollars, so the same gram of gold needs far fewer dinars. The metal value is the international price, just in a very strong currency.'],
+          ['Which karat is most popular in Kuwait?', '21K for most jewellery, as across the Gulf; 22K is also widely sold, and 24K is bought mainly as bars and coins.'],
+          ['Are these the exact souq prices?', 'No \u2014 they are spot-derived estimates of the metal value. Shops add making charges per gram, which vary with the design.']],
+        karats: [['24K', g(24)], ['22K', g(22)], ['21K', g(21)], ['18K', g(18)]],
+        dispK24: g(24), dispSv: Math.round(sv * 100) / 100, fmtD: wgFmt2 };
+    } },
+    { slug: 'oman', name: 'Oman', make() {
+      if (!(fx.OMR > 0)) return null;
+      const b = spot * fx.OMR;
+      const g = (k) => Math.round(K(b, k) * 100) / 100;
+      const sv = svAed * fx.OMR;
+      return {
+        title: 'Gold Rate Today in Oman \u2014 24K OMR ' + wgFmt2(g(24)) + '/g (' + D.short + ')',
+        desc: 'Gold rate today in Oman (' + D.short + '): 24K OMR ' + wgFmt2(g(24)) + ' per gram, 22K OMR ' + wgFmt2(g(22)) + ', 21K OMR ' + wgFmt2(g(21)) + ' \u2014 spot-derived estimates in rials, updated several times a day.',
+        h1: 'Gold Rate Today in <span class="g">Oman</span>',
+        headlabel: '24K Gold \u00B7 Per Gram \u00B7 Oman',
+        headline: 'OMR ' + wgFmt2(g(24)),
+        subline: 'Per troy ounce: OMR ' + wgFmt2(g(24) * TROY) + ' \u00B7 22K: OMR ' + wgFmt2(g(22)) + ' per gram \u00B7 21K: OMR ' + wgFmt2(g(21)) + ' per gram',
+        table: wgTable(['Karat', 'Per gram', 'Per troy ounce'], [
+          ['24K', 'OMR ' + wgFmt2(g(24)), 'OMR ' + wgFmt2(g(24) * TROY)],
+          ['22K', 'OMR ' + wgFmt2(g(22)), 'OMR ' + wgFmt2(g(22) * TROY)],
+          ['21K', 'OMR ' + wgFmt2(g(21)), 'OMR ' + wgFmt2(g(21) * TROY)],
+          ['18K', 'OMR ' + wgFmt2(g(18)), 'OMR ' + wgFmt2(g(18) * TROY)]]),
+        silver: '<p class="silver-line">Silver (international spot): <b>OMR ' + wgFmt2(sv) + '</b> per gram</p>',
+        source: APPROX_SRC,
+        intro: '<p>The Muttrah Gold Souq in Muscat, under its carved wooden ceilings near the corniche, is one of the oldest markets in the Arab world \u2014 and still where many Omanis buy bridal gold, alongside the jewellers of Salalah, Sohar and Nizwa. Prices follow the international spot market converted into Omani rials, another of the world\u2019s strong currencies, so per-gram figures look small.</p><p>Jewellery in Oman is most often 22K or 21K; 24K is traded as bars and coins. The values above are spot-derived estimates of the metal value \u2014 shops add making charges, and jewellery carries 5% VAT in Oman.</p>',
+        faq: [
+          ['Is VAT charged on gold in Oman?', 'Jewellery carries Oman\u2019s 5% VAT. Investment-grade gold bars and coins that meet the official purity conditions are exempt \u2014 ask the jeweller which applies to your purchase.'],
+          ['Which karat is most popular in Oman?', '22K and 21K for jewellery and bridal sets; 24K is bought mainly as bars and coins.'],
+          ['Are these the exact Muttrah souq prices?', 'No \u2014 they are spot-derived estimates of the metal value. Shops add making charges per gram, and jewellery prices also include VAT.']],
+        karats: [['24K', g(24)], ['22K', g(22)], ['21K', g(21)], ['18K', g(18)]],
+        dispK24: g(24), dispSv: Math.round(sv * 100) / 100, fmtD: wgFmt2 };
+    } },
+    { slug: 'sri-lanka', name: 'Sri Lanka', make() {
+      if (!(fx.LKR > 0)) return null;
+      const b = spot * fx.LKR;
+      const g = (k) => Math.round(K(b, k));
+      const sv = svAed * fx.LKR;
+      return {
+        title: 'Gold Rate Today in Sri Lanka \u2014 24K Rs ' + wgFmt0(g(24)) + '/g, Rs ' + wgFmt0(g(24) * 8) + '/sovereign (' + D.short + ')',
+        desc: 'Gold rate today in Sri Lanka (' + D.short + '): 24K Rs ' + wgFmt0(g(24)) + ' per gram and Rs ' + wgFmt0(g(24) * 8) + ' per sovereign (8 g), 22K Rs ' + wgFmt0(g(22)) + ' per gram \u2014 spot-derived estimates in rupees, updated several times a day.',
+        h1: 'Gold Rate Today in <span class="g">Sri Lanka</span>',
+        headlabel: '24K Gold \u00B7 Per Gram \u00B7 Sri Lanka',
+        headline: 'Rs ' + wgFmt0(g(24)),
+        subline: 'Per sovereign (8 g): Rs ' + wgFmt0(g(24) * 8) + ' \u00B7 22K: Rs ' + wgFmt0(g(22)) + ' per gram \u00B7 Per 10 grams: Rs ' + wgFmt0(g(24) * 10),
+        table: wgTable(['Karat', 'Per gram', 'Per sovereign (8 g)'], [
+          ['24K', 'Rs ' + wgFmt0(g(24)), 'Rs ' + wgFmt0(g(24) * 8)],
+          ['22K', 'Rs ' + wgFmt0(g(22)), 'Rs ' + wgFmt0(g(22) * 8)],
+          ['21K', 'Rs ' + wgFmt0(g(21)), 'Rs ' + wgFmt0(g(21) * 8)],
+          ['18K', 'Rs ' + wgFmt0(g(18)), 'Rs ' + wgFmt0(g(18) * 8)]]),
+        silver: '<p class="silver-line">Silver (international spot): <b>Rs ' + wgFmt2(sv) + '</b> per gram</p>',
+        source: APPROX_SRC,
+        intro: '<p>In Sri Lanka, gold is still measured the traditional way: in sovereigns. One sovereign is 8 grams, and it is the unit of dowries, gifts and the gold pawned and redeemed in every town. Colombo\u2019s Sea Street in Pettah is the island\u2019s gold-trading heart, where the day\u2019s rate spreads to jewellers across the country.</p><p>Most Sri Lankan jewellery is 22K. The values above are spot-derived estimates of the metal value in rupees \u2014 actual Colombo retail prices sit higher, because import taxes and duties are added on top of the international price, before the jeweller\u2019s making charge.</p>',
+        faq: [
+          ['What is a sovereign of gold in Sri Lanka?', 'One sovereign is 8 grams of gold. It is the traditional unit for coins, gifts and dowry gold in Sri Lanka \u2014 the same weight as one pavan in South India.'],
+          ['Why are Colombo shop prices higher than this page?', 'Sri Lanka adds import taxes and duties to the international gold price, and jewellers then add making charges. This page shows the spot-derived metal value, so shop prices will be above it.'],
+          ['Which karat is standard in Sri Lanka?', '22K is the standard for jewellery and bridal gold; 24K is traded as bars and coins.']],
+        karats: [['24K', g(24)], ['22K', g(22)], ['21K', g(21)], ['18K', g(18)]],
+        dispK24: g(24), dispSv: Math.round(sv * 100) / 100, fmtD: wgFmt0 };
+    } },
+    { slug: 'nepal', name: 'Nepal', make() {
+      if (!(fx.NPR > 0)) return null;
+      const b = spot * fx.NPR;
+      const g = (k) => Math.round(K(b, k));
+      const sv = svAed * fx.NPR;
+      return {
+        title: 'Gold Rate Today in Nepal \u2014 24K Rs ' + wgFmt0(g(24) * WG_TOLA) + '/tola, Rs ' + wgFmt0(g(24)) + '/g (' + D.short + ')',
+        desc: 'Gold rate today in Nepal (' + D.short + '): 24K Rs ' + wgFmt0(g(24) * WG_TOLA) + ' per tola and Rs ' + wgFmt0(g(24)) + ' per gram \u2014 spot-derived estimates in rupees, updated several times a day.',
+        h1: 'Gold Rate Today in <span class="g">Nepal</span>',
+        headlabel: '24K Gold \u00B7 Per Gram \u00B7 Nepal',
+        headline: 'Rs ' + wgFmt0(g(24)),
+        subline: 'Per tola (11.66 g): Rs ' + wgFmt0(g(24) * WG_TOLA) + ' \u00B7 Per 10 grams: Rs ' + wgFmt0(g(24) * 10) + ' \u00B7 22K: Rs ' + wgFmt0(g(22)) + ' per gram',
+        table: wgTable(['Karat', 'Per gram', 'Per tola', 'Per 10 g'], [
+          ['24K', 'Rs ' + wgFmt0(g(24)), 'Rs ' + wgFmt0(g(24) * WG_TOLA), 'Rs ' + wgFmt0(g(24) * 10)],
+          ['22K', 'Rs ' + wgFmt0(g(22)), 'Rs ' + wgFmt0(g(22) * WG_TOLA), 'Rs ' + wgFmt0(g(22) * 10)],
+          ['21K', 'Rs ' + wgFmt0(g(21)), 'Rs ' + wgFmt0(g(21) * WG_TOLA), 'Rs ' + wgFmt0(g(21) * 10)],
+          ['18K', 'Rs ' + wgFmt0(g(18)), 'Rs ' + wgFmt0(g(18) * WG_TOLA), 'Rs ' + wgFmt0(g(18) * 10)]]),
+        silver: '<p class="silver-line">Silver (international spot): <b>Rs ' + wgFmt2(sv) + '</b> per gram</p>',
+        source: APPROX_SRC,
+        intro: '<p>Nepal prices gold per tola \u2014 11.66 grams \u2014 the unit jewellers from Kathmandu\u2019s New Road to Pokhara quote first, with per-gram and per-10-gram rates alongside. Each morning the Federation of Nepal Gold and Silver Dealers\u2019 Association announces the local market rate, built from the international price, the exchange rate and import duty.</p><p>Buyers in Nepal look for the hallmark stamp on fine (\u201Cchhapawal\u201D) gold, which certifies purity; traditional tejabi gold is tested rather than hallmarked. The values above are spot-derived estimates of the metal value in rupees, so the federation\u2019s announced rate and shop prices \u2014 which add duty and making charges (jarti) \u2014 will sit above them.</p>',
+        faq: [
+          ['How many grams are in one tola in Nepal?', 'One tola is 11.66 grams (exactly 11.6638 g). Nepal\u2019s jewellers quote gold per tola first, then per gram and per 10 grams.'],
+          ['What is hallmark (chhapawal) gold?', 'Chhapawal gold carries an official hallmark certifying its purity, and it trades at the full fine-gold rate. Tejabi gold is older, acid-tested gold without a hallmark, and usually sells at a small discount.'],
+          ['Why does the shop rate differ from this page?', 'The local rate announced by the gold dealers\u2019 federation includes import duty and charges on top of the international conversion, and jewellers add making charges (jarti). This page shows the spot-derived metal value only.']],
+        karats: [['24K', g(24)], ['22K', g(22)], ['21K', g(21)], ['18K', g(18)]],
+        dispK24: g(24), dispSv: Math.round(sv * 100) / 100, fmtD: wgFmt0 };
     } }
   ];
 
-  const NAVITEMS = [['/', 'Home'], ['/india/', 'India'], ['/saudi-arabia/', 'Saudi Arabia'], ['/pakistan/', 'Pakistan'], ['/uk/', 'UK'], ['/usa/', 'USA']];
-  const LONGNAMES = { india: 'India', 'saudi-arabia': 'Saudi Arabia', pakistan: 'Pakistan', uk: 'the UK', usa: 'the USA' };
+  const NAVITEMS = [['/', 'Home'], ['/india/', 'India'], ['/saudi-arabia/', 'Saudi Arabia'], ['/pakistan/', 'Pakistan'], ['/uk/', 'UK'], ['/usa/', 'USA'], ['/philippines/', 'Philippines'], ['/qatar/', 'Qatar'], ['/kuwait/', 'Kuwait'], ['/oman/', 'Oman'], ['/sri-lanka/', 'Sri Lanka'], ['/nepal/', 'Nepal']];
+  const LONGNAMES = { india: 'India', 'saudi-arabia': 'Saudi Arabia', pakistan: 'Pakistan', uk: 'the UK', usa: 'the USA', philippines: 'the Philippines', qatar: 'Qatar', kuwait: 'Kuwait', oman: 'Oman', 'sri-lanka': 'Sri Lanka', nepal: 'Nepal' };
   /* Occasion-banner rate line per country page (v27): the page's own
      baked 24K rate in its own unit — Pakistan quotes per tola. */
   function occRateLine(slug, data) {
@@ -855,6 +1027,12 @@ async function updateCountryPages(ctx) {
       case 'pakistan': return 'Starting 2027 at 24K Rs ' + data.fmtD(data.dispK24 * WG_TOLA) + '/tola in Pakistan';
       case 'uk': return 'Starting 2027 at 24K \u00A3' + v + '/g in the UK';
       case 'usa': return 'Starting 2027 at 24K $' + v + '/g in the USA';
+      case 'philippines': return 'Starting 2027 at 24K \u20B1' + v + '/g in the Philippines';
+      case 'qatar': return 'Starting 2027 at 24K QAR ' + v + '/g in Qatar';
+      case 'kuwait': return 'Starting 2027 at 24K KWD ' + v + '/g in Kuwait';
+      case 'oman': return 'Starting 2027 at 24K OMR ' + v + '/g in Oman';
+      case 'sri-lanka': return 'Starting 2027 at 24K Rs ' + v + '/g in Sri Lanka';
+      case 'nepal': return 'Starting 2027 at 24K Rs ' + data.fmtD(data.dispK24 * WG_TOLA) + '/tola in Nepal';
       default: return '';
     }
   }

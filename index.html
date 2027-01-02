@@ -684,7 +684,7 @@ footer .advertise strong{color:var(--gold2)}
 <button type="button" class="tabbtn" data-pane="pane-converter" aria-selected="false">Currency Converter</button>
 <button type="button" class="tabbtn" data-pane="pane-compare" aria-selected="false">Compare Countries</button>
 <button type="button" class="tabbtn" data-pane="pane-calc" aria-selected="false">Jewellery Calculator</button>
-<div class="tabbar-countries"><span>Gold rate today by country:</span><a href="/india/">India</a><a href="/saudi-arabia/">Saudi Arabia</a><a href="/pakistan/">Pakistan</a><a href="/uk/">UK</a><a href="/usa/">USA</a></div>
+<div class="tabbar-countries"><span>Gold rate today by country:</span><a href="/india/">India</a><a href="/saudi-arabia/">Saudi Arabia</a><a href="/pakistan/">Pakistan</a><a href="/uk/">UK</a><a href="/usa/">USA</a><a href="/philippines/">Philippines</a><a href="/qatar/">Qatar</a><a href="/kuwait/">Kuwait</a><a href="/oman/">Oman</a><a href="/sri-lanka/">Sri Lanka</a><a href="/nepal/">Nepal</a></div>
 <div class="tabbar-foot">
 <button type="button" class="tabrow js-contact">Contact</button>
 <button type="button" class="tabrow js-advertise">Advertise</button>
@@ -1763,7 +1763,7 @@ calc();
   var COUNTRIES=SPECIAL.concat(WORLD.map(function(w){
     return {name:w[0],sym:w[1]+' ',r24:w[2],r22:w[3],spot:true,note:'World spot value, before local duty, tax &amp; making'};
   }));
-  var PAGES={'India':'/india/','Saudi Arabia':'/saudi-arabia/','Pakistan':'/pakistan/','United Kingdom':'/uk/','United States':'/usa/'};
+  var PAGES={'India':'/india/','Saudi Arabia':'/saudi-arabia/','Pakistan':'/pakistan/','United Kingdom':'/uk/','United States':'/usa/','Philippines':'/philippines/','Qatar':'/qatar/','Kuwait':'/kuwait/','Oman':'/oman/','Sri Lanka':'/sri-lanka/','Nepal':'/nepal/'};
   var FEATURED=[['India','in'],['Pakistan','pk'],['Philippines','ph'],['Sri Lanka','lk'],['Bangladesh','bd']];
   var POPULAR=FEATURED.map(function(f){return f[0];});
   var ALIAS={usa:'united states',america:'united states',uk:'united kingdom',england:'united kingdom',britain:'united kingdom',turkey:'t\u00FCrkiye',korea:'south korea',holland:'netherlands'};
@@ -1904,7 +1904,7 @@ calc();
 (function(){
   var SNAP={k24:431.25,k22:399.25,k21:382.75,k18:328.25,k14:256.00,sv:4.99,sv925:4.62,spot24:422.42,spot22:391.08,in24:12538,in22:11494,pk24:431.25,pk22:399.25,pk21:382.75,pk18:328.25,pk14:256.00,psv:4.99,pdate:'2 Jan 2027'};
   window.GR={live:false,k24:SNAP.k24,k22:SNAP.k22,k21:SNAP.k21,k18:SNAP.k18,k14:SNAP.k14,sv:SNAP.sv,sv925:SNAP.sv925,spot24:SNAP.spot24,spot22:SNAP.spot22,in24:SNAP.in24||0,in22:SNAP.in22||0,pk24:SNAP.pk24||0,pk22:SNAP.pk22||0,pk21:SNAP.pk21||0,pk18:SNAP.pk18||0,pk14:SNAP.pk14||0,psv:SNAP.psv||0,factor:1};
-  window.GR_LABEL='today, 2 Jan 2027';window.GR_TS=1798872569064;
+  window.GR_LABEL='today, 2 Jan 2027';window.GR_TS=1798872481291;
   function f2(n){return n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
   function f0(n){return n.toLocaleString('en-US',{maximumFractionDigits:0});}
   function setLive(key,v){
